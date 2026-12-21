@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Framova</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="sky-ascii" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+<nav id="rail" aria-label="Main">
+  <a class="logo" href="#home" aria-label="Framova home"><span><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 10 H21 A8 8 0 0 0 13 18 V52 A8 8 0 0 0 21 60 H34 A8 8 0 0 0 42 52 V32"/><path class="nova" d="M42 2 Q43.4 12.6 54 14 Q43.4 15.4 42 26 Q40.6 15.4 30 14 Q40.6 12.6 42 2 Z"/></svg></span></a>
+  <a href="#home" data-page="home" data-tip="Home"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></a>
+  <a href="#projects" data-page="projects" data-tip="Projects"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17"/></svg></a>
+  <a href="#review" data-page="review" data-tip="Review"><svg viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M10 9.5l4 2.5-4 2.5z"/></svg></a>
+  <a href="#live" data-page="live" data-tip="Live hunt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></a>
+  <a href="#schedule" data-page="schedule" data-tip="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></svg></a>
+  <div class="grow"></div>
+  <a href="#settings" class="ai-dot" id="aidot" data-tip="AI: checking…" aria-label="AI status"><svg viewBox="0 0 24 24"><path d="M12 3l2 6.2L20 12l-6 2.8L12 21l-2-6.2L4 12l6-2.8z"/></svg></a>
+  <button id="stopall" type="button" data-tip="Stop everything that's running" aria-label="Stop all"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg></button>
+  <a href="#settings" data-page="settings" data-tip="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></a>
+</nav>
+<main id="main" tabindex="-1"></main>
+<div id="aibar" role="status" aria-live="polite" hidden>
+  <span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2 6.2L20 12l-6 2.8L12 21l-2-6.2L4 12l6-2.8z"/></svg></span>
+  <span class="txt"><b id="aibar-who">Claude is working</b><span id="aibar-what"></span></span>
+  <span id="aibar-time" class="mono">0:00</span>
+</div>
+<aside id="jobs" aria-live="polite"></aside>
+<div id="toast" role="status"></div>
+<div id="tip" role="tooltip"></div>
+<script src="/static/sky.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Optional: the "No game music" switch (Demucs by Meta + PyTorch). About 2 GB.
+demucs==4.1.0

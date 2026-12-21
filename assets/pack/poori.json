@@ -1,0 +1,2119 @@
+{
+ "source": "IshowSpeed Edits Full Pack - By poori am (Alight Motion XML); values as read by the approved sample",
+ "presets": {
+  "orange_glow": {
+   "text": "“Preset after 100 like”",
+   "font": "LEMONMILK-BoldItalic.otf",
+   "dur": 2.015,
+   "fill": [
+    0.0,
+    1.0,
+    0.6666666666666666,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": null,
+   "tf": {
+    "location": [
+     545.5,
+     650.0,
+     0.0
+    ],
+    "scale": {
+     "kf": [
+      [
+       -0.008437,
+       [
+        0.643094,
+        0.643094
+       ],
+       null
+      ],
+      [
+       0.492308,
+       [
+        0.998895,
+        0.998895
+       ],
+       "cubicBezier 0.0 0.0 0.15583333 1.0"
+      ],
+      [
+       0.872953,
+       [
+        0.998895,
+        0.998895
+       ],
+       null
+      ],
+      [
+       1.0,
+       [
+        -0.00221,
+        -0.00221
+       ],
+       "cubicBezier 0.0 0.0 0.0 1.0"
+      ]
+     ]
+    }
+   },
+   "fx": [
+    [
+     "gradientoverlay2",
+     {
+      "color1": [
+       0.7803921568627451,
+       0.615686274509804,
+       0.4549019607843137,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       0.3215686274509804,
+       0.0,
+       1.0
+      ],
+      "angle": 0.0,
+      "offset": [
+       41.0,
+       -68.0
+      ],
+      "scale": 0.66,
+      "alpha": 1.0,
+      "gradType": 0.0,
+      "blendMode": 0.0
+     }
+    ],
+    [
+     "smoothbevelnew",
+     {
+      "radius": 5.0,
+      "angle_d": 0.0,
+      "angle_s": 21.0,
+      "intensity": [
+       0.5,
+       1.0
+      ],
+      "elevation": [
+       0.0,
+       2.2
+      ],
+      "spec": 35.0,
+      "color_d": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color_s": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "iter": 1.0
+     }
+    ],
+    [
+     "textspacing",
+     {
+      "letterspacing": 0.09,
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       2.0,
+       1.0
+      ],
+      "strength": 0.025,
+      "alpha": 1.02,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "deepglow2",
+     {
+      "bmode": 2.0,
+      "overd": false,
+      "strength": 0.26,
+      "oalpha": 1.32,
+      "lowThreshold": 0.1,
+      "highThreshold": 1.0,
+      "feather": 0.3,
+      "satvib": [
+       0.0,
+       1.0
+      ],
+      "hue": 360.0,
+      "calpha": 1.0,
+      "GCE": false,
+      "CHROM": false,
+      "strengthhh": 0.15,
+      "angleee": 0.0,
+      "centerChannel": 1.0,
+      "cblend": false,
+      "cmode": 0.0,
+      "colblend": [
+       1.0,
+       0.6588235294117647,
+       0.0,
+       1.0
+      ],
+      "alpb": 0.5,
+      "iter": 1.0
+     }
+    ],
+    [
+     "randomdisplace",
+     {
+      "mag": {
+       "kf": [
+        [
+         -0.008437,
+         50.0,
+         null
+        ],
+        [
+         0.492308,
+         0.0,
+         "cubicBezier 0.0026518505 0.36253676 0.32473963 1.0"
+        ]
+       ]
+      },
+      "evolution": {
+       "kf": [
+        [
+         -0.008437,
+         22.41,
+         null
+        ],
+        [
+         0.492308,
+         0.0,
+         "cubicBezier 0.0 0.36 0.32 1.0"
+        ]
+       ]
+      },
+      "seed": 0.0,
+      "scatter": 2.0
+     }
+    ],
+    [
+     "motionblur4",
+     {
+      "tune": {
+       "kf": [
+        [
+         -0.0,
+         1.9,
+         null
+        ],
+        [
+         0.516625,
+         0.0,
+         null
+        ]
+       ]
+      },
+      "usePos": true,
+      "useScale": true,
+      "useAngle": true
+     }
+    ]
+   ]
+  },
+  "pink_wave": {
+   "text": "“Preset after 100 like”",
+   "font": "LEMONMILK-Medium.otf",
+   "dur": 2.015,
+   "fill": [
+    0.0,
+    1.0,
+    0.6666666666666666,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": null,
+   "tf": {
+    "location": [
+     545.5,
+     650.0,
+     0.0
+    ],
+    "scale": {
+     "kf": [
+      [
+       0.0,
+       [
+        0.643094,
+        0.643094
+       ],
+       null
+      ],
+      [
+       0.459057,
+       [
+        0.998895,
+        0.998895
+       ],
+       "cubicBezier 0.0 0.0 0.74 1.0"
+      ]
+     ]
+    },
+    "opacity": {
+     "kf": [
+      [
+       0.897767,
+       1.0,
+       null
+      ],
+      [
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    }
+   },
+   "fx": [
+    [
+     "gradientoverlay2",
+     {
+      "color1": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       0.7137254901960784,
+       0.0,
+       0.39215686274509803,
+       1.0
+      ],
+      "angle": 0.0,
+      "offset": [
+       41.0,
+       -337.5
+      ],
+      "scale": 2.35,
+      "alpha": 1.0,
+      "gradType": 0.0,
+      "blendMode": 0.0
+     }
+    ],
+    [
+     "texttransform",
+     {
+      "start": 0.0,
+      "end": {
+       "kf": [
+        [
+         0.0,
+         0.208,
+         null
+        ],
+        [
+         0.756798,
+         1.0,
+         null
+        ]
+       ]
+      },
+      "phase": 0.0,
+      "component": 1.0,
+      "anchor": 0.0,
+      "angle": 0.0,
+      "scale": 0.0,
+      "stretch": 0.0,
+      "alpha": 1.0,
+      "useFillColor": false,
+      "fillColor": [
+       0.0,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "easeIn": 0.27,
+      "easeOut": -0.23,
+      "overlap": 0.0,
+      "shape": 0.0,
+      "randomOrder": false,
+      "seed": 0.0
+     }
+    ],
+    [
+     "smoothbevel",
+     {
+      "radius": 2.0,
+      "angle_d": 0.0,
+      "angle_s": 125.0,
+      "color_d": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color_s": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "intensity_d": 1.0,
+      "intensity_s": 1.0,
+      "elevation_d": 0.0,
+      "elevation_s": 3.1,
+      "spec": 49.98
+     }
+    ],
+    [
+     "edgeglow",
+     {
+      "smoothing": 10.0,
+      "threshold": 0.0,
+      "invert": false,
+      "strength": 0.19,
+      "spread": 1.5,
+      "fillColor": [
+       0.0,
+       0.5333333333333333,
+       1.0,
+       1.0
+      ],
+      "blend": 0.0,
+      "gamma": 1.0,
+      "brightness": 0.0,
+      "tintColor": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "tint": 0.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       5.0,
+       2.0
+      ],
+      "strength": 0.025,
+      "alpha": 0.65,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "edgeglow",
+     {
+      "smoothing": 10.0,
+      "threshold": 0.0,
+      "invert": false,
+      "strength": 0.81,
+      "spread": 1.5,
+      "fillColor": [
+       0.0,
+       0.5333333333333333,
+       1.0,
+       1.0
+      ],
+      "blend": 0.0,
+      "gamma": 1.0,
+      "brightness": 0.0,
+      "tintColor": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "tint": 0.0
+     }
+    ],
+    [
+     "textspacing",
+     {
+      "letterspacing": {
+       "kf": [
+        [
+         0.0,
+         0.01,
+         null
+        ],
+        [
+         1.0,
+         0.08,
+         null
+        ]
+       ]
+      },
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "wavewarp2",
+     {
+      "phase": {
+       "kf": [
+        [
+         0.0,
+         1.0,
+         null
+        ],
+        [
+         1.0,
+         2.0,
+         null
+        ]
+       ]
+      },
+      "a1d": -10.0,
+      "m1": 0.3,
+      "m2": 0.3,
+      "a2d": 90.0,
+      "damping": 0.0,
+      "dampingSpace": 0.0,
+      "dampingOrigin": 0.5,
+      "screenSpace": false
+     }
+    ],
+    [
+     "fractalwarp4",
+     {
+      "offs": {
+       "kf": [
+        [
+         0.0,
+         [
+          891.0,
+          0.0
+         ],
+         null
+        ],
+        [
+         1.0,
+         [
+          1715.0,
+          0.0
+         ],
+         null
+        ]
+       ]
+      },
+      "parr": [
+       150.0,
+       0.0
+      ],
+      "mag": 0.005,
+      "scale": 4.0,
+      "intensity": 0.75,
+      "screenSpace": true,
+      "octaves": 9.0
+     }
+    ]
+   ]
+  },
+  "gold_shine": {
+   "text": "“Preset after 100 like”",
+   "font": "LEMONMILK-BoldItalic.otf",
+   "dur": 2.015,
+   "fill": [
+    1.0,
+    0.5568627450980392,
+    0.0,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": null,
+   "tf": {
+    "location": [
+     545.5,
+     650.0,
+     0.0
+    ],
+    "scale": {
+     "kf": [
+      [
+       0.0,
+       [
+        0.643094,
+        0.643094
+       ],
+       null
+      ],
+      [
+       0.459057,
+       [
+        0.998895,
+        0.998895
+       ],
+       "cubicBezier 0.0 0.0 0.74 1.0"
+      ]
+     ]
+    },
+    "opacity": {
+     "kf": [
+      [
+       0.0,
+       0.0,
+       null
+      ],
+      [
+       0.119603,
+       1.0,
+       null
+      ],
+      [
+       0.847643,
+       1.0,
+       null
+      ],
+      [
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    }
+   },
+   "fx": [
+    [
+     "smoothbevel",
+     {
+      "radius": 4.0,
+      "angle_d": 45.0,
+      "angle_s": 125.0,
+      "color_d": [
+       1.0,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "color_s": [
+       1.0,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "intensity_d": 1.0,
+      "intensity_s": 0.7,
+      "elevation_d": 0.0,
+      "elevation_s": 3.1,
+      "spec": 49.98
+     }
+    ],
+    [
+     "smoothbevel",
+     {
+      "radius": 6.0,
+      "angle_d": 45.0,
+      "angle_s": 125.0,
+      "color_d": [
+       1.0,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "color_s": [
+       1.0,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "intensity_d": 1.0,
+      "intensity_s": 0.7,
+      "elevation_d": 0.0,
+      "elevation_s": 3.1,
+      "spec": 49.98
+     }
+    ],
+    [
+     "stripes",
+     {
+      "amount": 0.5,
+      "width": 0.04,
+      "angle": 135.0,
+      "phase": {
+       "kf": [
+        [
+         0.0,
+         1.19,
+         null
+        ],
+        [
+         1.0,
+         0.84,
+         "cubicBezier 0.0 0.0 0.49479166 1.0"
+        ]
+       ]
+      },
+      "color": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "punchout": false,
+      "smoothing": 0.015,
+      "screenSpace": false
+     }
+    ],
+    [
+     "edgeglow",
+     {
+      "smoothing": 10.0,
+      "threshold": 0.0,
+      "invert": false,
+      "strength": 0.33,
+      "spread": 1.5,
+      "fillColor": [
+       0.0,
+       0.5333333333333333,
+       1.0,
+       1.0
+      ],
+      "blend": 0.0,
+      "gamma": 1.0,
+      "brightness": 0.0,
+      "tintColor": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "tint": 0.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       5.0,
+       2.0
+      ],
+      "strength": 0.025,
+      "alpha": 0.65,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "edgeglow",
+     {
+      "smoothing": 10.0,
+      "threshold": 0.0,
+      "invert": false,
+      "strength": 0.81,
+      "spread": 1.5,
+      "fillColor": [
+       0.0,
+       0.5333333333333333,
+       1.0,
+       1.0
+      ],
+      "blend": 0.0,
+      "gamma": 1.0,
+      "brightness": 0.0,
+      "tintColor": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "tint": 0.0
+     }
+    ],
+    [
+     "textspacing",
+     {
+      "letterspacing": {
+       "kf": [
+        [
+         0.0,
+         0.03,
+         null
+        ],
+        [
+         1.0,
+         0.09,
+         null
+        ]
+       ]
+      },
+      "linespacing": 1.0
+     }
+    ]
+   ]
+  },
+  "lilac_type": {
+   "text": "“Preset after 100 like”",
+   "font": "LEMONMILK-Medium.otf",
+   "dur": 2.216,
+   "fill": [
+    0.7803921568627451,
+    0.2627450980392157,
+    0.0,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": {
+    "color": [
+     0.19215686274509805,
+     0.19215686274509805,
+     0.19215686274509805,
+     1.0
+    ],
+    "opacity": 0.49,
+    "size": 43.0,
+    "offset": [
+     9.610107,
+     11.971741
+    ]
+   },
+   "tf": {
+    "location": [
+     540.0,
+     650.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -1.5
+    ],
+    "scale": {
+     "kf": [
+      [
+       0.0,
+       [
+        0.972289,
+        0.844949
+       ],
+       null
+      ],
+      [
+       0.582792,
+       [
+        1.115663,
+        0.969545
+       ],
+       "cubicBezier 0.0 0.0 0.74 1.0"
+      ]
+     ]
+    },
+    "skew": [
+     -0.174533,
+     0.0
+    ],
+    "opacity": {
+     "kf": [
+      [
+       0.906137,
+       1.0,
+       null
+      ],
+      [
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    }
+   },
+   "fx": [
+    [
+     "texttransform",
+     {
+      "start": 0.0,
+      "end": {
+       "kf": [
+        [
+         0.0,
+         0.095,
+         null
+        ],
+        [
+         0.446429,
+         1.0,
+         null
+        ]
+       ]
+      },
+      "phase": 0.0,
+      "component": 1.0,
+      "anchor": 0.0,
+      "angle": 0.0,
+      "scale": 0.0,
+      "stretch": 0.0,
+      "alpha": 1.0,
+      "useFillColor": false,
+      "fillColor": [
+       0.0,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "easeIn": 0.33,
+      "easeOut": 0.0,
+      "overlap": 0.0,
+      "shape": 0.0,
+      "randomOrder": false,
+      "seed": 0.0
+     }
+    ],
+    [
+     "solidcolor",
+     {
+      "color": {
+       "kf": [
+        [
+         0.0,
+         [
+          1.0,
+          0.5607843137254902,
+          0.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.095779,
+         [
+          1.0,
+          0.2901960784313726,
+          0.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.149351,
+         [
+          1.0,
+          0.8901960784313725,
+          0.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.227349,
+         [
+          0.9529411764705882,
+          0.0,
+          0.09803921568627451,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.284091,
+         [
+          0.5686274509803921,
+          1.0,
+          0.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.338521,
+         [
+          0.07058823529411765,
+          0.0,
+          1.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.420455,
+         [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.505281,
+         [
+          1.0,
+          0.0,
+          1.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.582792,
+         [
+          0.0,
+          1.0,
+          0.43137254901960786,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.689935,
+         [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.798701,
+         [
+          0.0,
+          0.6901960784313725,
+          1.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.857143,
+         [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         0.933442,
+         [
+          0.0,
+          0.23137254901960785,
+          1.0,
+          1.0
+         ],
+         null
+        ],
+        [
+         1.0,
+         [
+          1.0,
+          0.0,
+          1.0,
+          1.0
+         ],
+         null
+        ]
+       ]
+      },
+      "alpha": 1.0,
+      "blendMode": 0.0
+     }
+    ],
+    [
+     "edgeglow",
+     {
+      "smoothing": 10.0,
+      "threshold": 0.0,
+      "invert": false,
+      "strength": 0.19,
+      "spread": 1.5,
+      "fillColor": [
+       0.0,
+       0.5333333333333333,
+       1.0,
+       1.0
+      ],
+      "blend": 0.0,
+      "gamma": 1.0,
+      "brightness": 0.0,
+      "tintColor": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "tint": 0.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       5.0,
+       2.0
+      ],
+      "strength": 0.025,
+      "alpha": 0.65,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "edgeglow",
+     {
+      "smoothing": 10.0,
+      "threshold": 0.0,
+      "invert": false,
+      "strength": 0.81,
+      "spread": 1.5,
+      "fillColor": [
+       0.0,
+       0.5333333333333333,
+       1.0,
+       1.0
+      ],
+      "blend": 0.0,
+      "gamma": 1.0,
+      "brightness": 0.0,
+      "tintColor": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "tint": 0.0
+     }
+    ],
+    [
+     "textspacing",
+     {
+      "letterspacing": {
+       "kf": [
+        [
+         0.0,
+         0.0,
+         null
+        ],
+        [
+         0.981498,
+         0.08,
+         null
+        ]
+       ]
+      },
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "smoothbevel",
+     {
+      "radius": 6.0,
+      "angle_d": 0.0,
+      "angle_s": 125.0,
+      "color_d": [
+       1.0,
+       0.8941176470588236,
+       0.0,
+       1.0
+      ],
+      "color_s": [
+       1.0,
+       0.8862745098039215,
+       0.0,
+       1.0
+      ],
+      "intensity_d": 1.0,
+      "intensity_s": 1.0,
+      "elevation_d": 0.0,
+      "elevation_s": 3.1,
+      "spec": 49.98
+     }
+    ]
+   ]
+  },
+  "pink_glow": {
+   "text": "“Preset after 100 like”",
+   "font": "LEMONMILK-Bold.otf",
+   "dur": 2.015,
+   "fill": [
+    0.4980392156862745,
+    0.4980392156862745,
+    0.4980392156862745,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": null,
+   "tf": {
+    "location": [
+     546.0,
+     651.5,
+     0.0
+    ],
+    "scale": {
+     "kf": [
+      [
+       0.00397,
+       [
+        0.529282,
+        0.529282
+       ],
+       null
+      ],
+      [
+       0.41737,
+       [
+        1.0,
+        1.0
+       ],
+       "cubicBezier 0.0 0.0 0.74 1.0"
+      ]
+     ]
+    },
+    "opacity": {
+     "kf": [
+      [
+       0.00397,
+       0.0,
+       null
+      ],
+      [
+       0.103226,
+       1.0,
+       null
+      ],
+      [
+       0.856079,
+       1.0,
+       null
+      ],
+      [
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    }
+   },
+   "fx": [
+    [
+     "textspacing",
+     {
+      "letterspacing": {
+       "kf": [
+        [
+         0.0,
+         0.0,
+         null
+        ],
+        [
+         1.0,
+         0.09,
+         null
+        ]
+       ]
+      },
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "gradientoverlay2",
+     {
+      "color1": [
+       0.9254901960784314,
+       0.6901960784313725,
+       0.8313725490196079,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       0.23529411764705882,
+       0.8784313725490196,
+       1.0
+      ],
+      "angle": 0.0,
+      "offset": [
+       41.0,
+       -68.0
+      ],
+      "scale": 0.66,
+      "alpha": 1.0,
+      "gradType": 0.0,
+      "blendMode": 0.0
+     }
+    ],
+    [
+     "smoothbevelnew",
+     {
+      "radius": 4.0,
+      "angle_d": 45.0,
+      "angle_s": 45.0,
+      "intensity": [
+       0.5,
+       1.0
+      ],
+      "elevation": [
+       0.0,
+       2.2
+      ],
+      "spec": 35.0,
+      "color_d": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color_s": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "iter": 1.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       2.0,
+       1.0
+      ],
+      "strength": 0.025,
+      "alpha": 1.02,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "deepglow2",
+     {
+      "bmode": 2.0,
+      "overd": false,
+      "strength": 0.26,
+      "oalpha": 1.32,
+      "lowThreshold": 0.1,
+      "highThreshold": 1.0,
+      "feather": 0.3,
+      "satvib": [
+       0.0,
+       1.0
+      ],
+      "hue": 360.0,
+      "calpha": 1.0,
+      "GCE": false,
+      "CHROM": false,
+      "strengthhh": 0.15,
+      "angleee": 0.0,
+      "centerChannel": 1.0,
+      "cblend": false,
+      "cmode": 0.0,
+      "colblend": [
+       1.0,
+       0.6588235294117647,
+       0.0,
+       1.0
+      ],
+      "alpb": 0.5,
+      "iter": 1.0
+     }
+    ]
+   ]
+  },
+  "red_burn": {
+   "text": "“Preset after 100 like”",
+   "font": "LEMONMILK-Medium.otf",
+   "dur": 2.166,
+   "fill": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": {
+    "color": [
+     0.19215686274509805,
+     0.19215686274509805,
+     0.19215686274509805,
+     1.0
+    ],
+    "opacity": 0.82,
+    "size": 39.0,
+    "offset": [
+     9.610107,
+     11.971741
+    ]
+   },
+   "tf": {
+    "location": [
+     530.0,
+     644.20752,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -1.5
+    ],
+    "scale": {
+     "kf": [
+      [
+       0.0,
+       [
+        0.798795,
+        0.69418
+       ],
+       null
+      ],
+      [
+       0.345365,
+       [
+        1.103614,
+        0.959078
+       ],
+       "cubicBezier 0.0 0.0 0.7447916 1.0"
+      ]
+     ]
+    },
+    "skew": [
+     -0.174533,
+     0.0
+    ],
+    "opacity": {
+     "kf": [
+      [
+       0.762918,
+       1.0,
+       null
+      ],
+      [
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    }
+   },
+   "fx": [
+    [
+     "turbulence2",
+     {
+      "evolution": {
+       "kf": [
+        [
+         0.0,
+         1.17,
+         null
+        ],
+        [
+         1.0,
+         4.49,
+         null
+        ]
+       ]
+      },
+      "scale": 2.42,
+      "stretch": [
+       1.0,
+       1.0
+      ],
+      "intensity": 1.01,
+      "seed": 0.0,
+      "color1": [
+       0.9176470588235294,
+       0.09803921568627451,
+       0.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 1.0,
+      "blendMode": 0.0,
+      "bias": 0.0,
+      "octaves": 1.0
+     }
+    ],
+    [
+     "edgeglow",
+     {
+      "smoothing": 10.0,
+      "threshold": 0.0,
+      "invert": false,
+      "strength": 0.19,
+      "spread": 1.5,
+      "fillColor": [
+       0.0,
+       0.5333333333333333,
+       1.0,
+       1.0
+      ],
+      "blend": 0.0,
+      "gamma": 1.0,
+      "brightness": 0.0,
+      "tintColor": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "tint": 0.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       5.0,
+       2.0
+      ],
+      "strength": 0.025,
+      "alpha": 0.72,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "edgeglow",
+     {
+      "smoothing": 10.0,
+      "threshold": 0.0,
+      "invert": false,
+      "strength": 0.81,
+      "spread": 1.5,
+      "fillColor": [
+       0.0,
+       0.5333333333333333,
+       1.0,
+       1.0
+      ],
+      "blend": 0.0,
+      "gamma": 1.0,
+      "brightness": 0.0,
+      "tintColor": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "tint": 0.0
+     }
+    ],
+    [
+     "textspacing",
+     {
+      "letterspacing": {
+       "kf": [
+        [
+         0.0,
+         0.01,
+         null
+        ],
+        [
+         1.0,
+         0.1,
+         null
+        ]
+       ]
+      },
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "texttransform",
+     {
+      "start": 0.0,
+      "end": {
+       "kf": [
+        [
+         0.0,
+         0.175,
+         null
+        ],
+        [
+         0.383359,
+         1.0,
+         null
+        ]
+       ]
+      },
+      "phase": 0.0,
+      "component": 2.0,
+      "anchor": 0.0,
+      "angle": 0.0,
+      "scale": 0.0,
+      "stretch": 0.0,
+      "alpha": 1.0,
+      "useFillColor": false,
+      "fillColor": [
+       0.0,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "easeIn": 0.0,
+      "easeOut": 0.0,
+      "overlap": 0.0,
+      "shape": 0.0,
+      "randomOrder": false,
+      "seed": 0.0
+     }
+    ]
+   ]
+  },
+  "blue_glow": {
+   "text": "“Preset after 100 like”",
+   "font": "LEMONMILK-BoldItalic.otf",
+   "dur": 2.015,
+   "fill": [
+    0.0,
+    0.5176470588235295,
+    1.0,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": null,
+   "tf": {
+    "location": [
+     545.5,
+     650.0,
+     0.0
+    ],
+    "scale": [
+     0.92,
+     0.92
+    ],
+    "opacity": {
+     "kf": [
+      [
+       0.847643,
+       1.0,
+       null
+      ],
+      [
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    }
+   },
+   "fx": [
+    [
+     "textspacing",
+     {
+      "letterspacing": 0.04,
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       2.0,
+       1.0
+      ],
+      "strength": 0.025,
+      "alpha": 1.02,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "deepglow2",
+     {
+      "bmode": 2.0,
+      "overd": false,
+      "strength": 0.26,
+      "oalpha": 1.32,
+      "lowThreshold": 0.1,
+      "highThreshold": 1.0,
+      "feather": 0.3,
+      "satvib": [
+       0.0,
+       1.0
+      ],
+      "hue": 360.0,
+      "calpha": 1.0,
+      "GCE": false,
+      "CHROM": false,
+      "strengthhh": 0.15,
+      "angleee": 0.0,
+      "centerChannel": 1.0,
+      "cblend": false,
+      "cmode": 0.0,
+      "colblend": [
+       1.0,
+       0.6588235294117647,
+       0.0,
+       1.0
+      ],
+      "alpb": 0.5,
+      "iter": 1.0
+     }
+    ]
+   ]
+  },
+  "red_neon": {
+   "text": "“Preset after 100 like”",
+   "font": "LEMONMILK-Bold.otf",
+   "dur": 2.015,
+   "fill": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": null,
+   "tf": {
+    "location": [
+     545.5,
+     650.0,
+     0.0
+    ],
+    "scale": {
+     "kf": [
+      [
+       0.0,
+       [
+        0.643094,
+        0.643094
+       ],
+       null
+      ],
+      [
+       0.459057,
+       [
+        0.998895,
+        0.998895
+       ],
+       "cubicBezier 0.0 0.0 0.51 1.0"
+      ]
+     ]
+    },
+    "opacity": {
+     "kf": [
+      [
+       0.0,
+       0.0,
+       null
+      ],
+      [
+       0.119603,
+       1.0,
+       null
+      ],
+      [
+       0.847643,
+       1.0,
+       null
+      ],
+      [
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    }
+   },
+   "fx": [
+    [
+     "textspacing",
+     {
+      "letterspacing": {
+       "kf": [
+        [
+         0.0,
+         -0.01,
+         null
+        ],
+        [
+         1.0,
+         0.1,
+         null
+        ]
+       ]
+      },
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       2.0,
+       1.0
+      ],
+      "strength": 0.025,
+      "alpha": 1.02,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "deepglow2",
+     {
+      "bmode": 2.0,
+      "overd": false,
+      "strength": 0.26,
+      "oalpha": 1.32,
+      "lowThreshold": 0.1,
+      "highThreshold": 1.0,
+      "feather": 0.3,
+      "satvib": [
+       0.0,
+       1.0
+      ],
+      "hue": 360.0,
+      "calpha": 1.0,
+      "GCE": false,
+      "CHROM": false,
+      "strengthhh": 0.15,
+      "angleee": 0.0,
+      "centerChannel": 1.0,
+      "cblend": false,
+      "cmode": 0.0,
+      "colblend": [
+       1.0,
+       0.6588235294117647,
+       0.0,
+       1.0
+      ],
+      "alpb": 0.5,
+      "iter": 1.0
+     }
+    ]
+   ]
+  }
+ },
+ "payoffs": {
+  "aura": {
+   "text": "+999 AURA",
+   "font": "LEMONMILK-BoldItalic.otf",
+   "dur": 1.75,
+   "fill": [
+    1.0,
+    0.26666666666666666,
+    0.26666666666666666,
+    1.0
+   ],
+   "stroke": null,
+   "shadow": null,
+   "tf": {
+    "location": [
+     1015.500183,
+     1049.0,
+     0.0
+    ],
+    "scale": [
+     1.263027,
+     1.120066
+    ]
+   },
+   "fx": [
+    [
+     "textspacing",
+     {
+      "letterspacing": 0.04,
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "gradientoverlay2",
+     {
+      "color1": [
+       0.9803921568627451,
+       0.9137254901960784,
+       0.396078431372549,
+       1.0
+      ],
+      "color2": [
+       0.8627450980392157,
+       0.49019607843137253,
+       0.0,
+       1.0
+      ],
+      "angle": 0.0,
+      "scale": 1.0,
+      "alpha": 0.75,
+      "gradType": 0.0,
+      "blendMode": 0.0
+     }
+    ],
+    [
+     "smoothbevelnew",
+     {
+      "radius": 6.0,
+      "angle_d": 45.0,
+      "angle_s": 45.0,
+      "intensity": [
+       0.5,
+       1.0
+      ],
+      "elevation": [
+       0.0,
+       2.2
+      ],
+      "spec": 35.0,
+      "color_d": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color_s": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "iter": 1.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       2.564697,
+       4.5
+      ],
+      "strength": 0.075,
+      "alpha": 1.21,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "deepglow2",
+     {
+      "bmode": 2.0,
+      "overd": false,
+      "strength": 0.675,
+      "oalpha": 1.84,
+      "lowThreshold": 0.1,
+      "highThreshold": 1.0,
+      "feather": 0.3,
+      "satvib": [
+       0.0,
+       1.0
+      ],
+      "hue": 360.0,
+      "calpha": 1.0,
+      "GCE": false,
+      "CHROM": false,
+      "strengthhh": 0.15,
+      "angleee": 0.0,
+      "centerChannel": 1.0,
+      "cblend": false,
+      "cmode": 0.0,
+      "colblend": [
+       1.0,
+       0.6588235294117647,
+       0.0,
+       1.0
+      ],
+      "alpb": 0.5,
+      "iter": 1.0
+     }
+    ],
+    [
+     "deepglow",
+     {
+      "strength": 0.24,
+      "rrr": 1.11,
+      "satvib": [
+       0.0,
+       1.0
+      ],
+      "hue": 360.0,
+      "oalpha": 1.0,
+      "calpha": 1.0,
+      "sshadow": false,
+      "power": 0.15,
+      "alphaa": 0.75,
+      "cblend": false,
+      "color": [
+       0.6666666666666666,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "alpb": 0.5,
+      "thrs": false,
+      "lowThreshold": 0.0,
+      "highThreshold": 1.0,
+      "feather": 3.0,
+      "iter": 1.0
+     }
+    ]
+   ]
+  },
+  "heart": {
+   "text": "“W SPEED”",
+   "font": "LEMONMILK-BoldItalic.otf",
+   "dur": 2.016,
+   "fill": [
+    0.0,
+    1.0,
+    0.0,
+    1.0
+   ],
+   "stroke": [
+    [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    3.0
+   ],
+   "shadow": null,
+   "tf": {
+    "location": [
+     995.5,
+     1337.832031,
+     0.0
+    ],
+    "scale": [
+     1.427734,
+     1.427734
+    ]
+   },
+   "fx": [
+    [
+     "textspacing",
+     {
+      "letterspacing": 0.04,
+      "linespacing": 1.0
+     }
+    ],
+    [
+     "dropshadow",
+     {
+      "colorshadow": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       2.0,
+       5.0
+      ],
+      "strength": 0.06,
+      "alpha": 1.15,
+      "alphac": 1.0
+     }
+    ],
+    [
+     "deepglow2",
+     {
+      "bmode": 2.0,
+      "overd": false,
+      "strength": 0.76,
+      "oalpha": 1.6,
+      "lowThreshold": 0.1,
+      "highThreshold": 1.0,
+      "feather": 0.3,
+      "satvib": [
+       0.0,
+       1.0
+      ],
+      "hue": 360.0,
+      "calpha": 1.0,
+      "GCE": false,
+      "CHROM": false,
+      "strengthhh": 0.15,
+      "angleee": 0.0,
+      "centerChannel": 1.0,
+      "cblend": false,
+      "cmode": 0.0,
+      "colblend": [
+       1.0,
+       0.6588235294117647,
+       0.0,
+       1.0
+      ],
+      "alpb": 0.5,
+      "iter": 1.0
+     }
+    ],
+    [
+     "deepglow",
+     {
+      "strength": 0.415,
+      "rrr": 1.11,
+      "satvib": [
+       0.0,
+       1.0
+      ],
+      "hue": 360.0,
+      "oalpha": 1.0,
+      "calpha": 1.0,
+      "sshadow": false,
+      "power": 0.15,
+      "alphaa": 0.75,
+      "cblend": false,
+      "color": [
+       0.6666666666666666,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "alpb": 0.5,
+      "thrs": false,
+      "lowThreshold": 0.0,
+      "highThreshold": 1.0,
+      "feather": 3.0,
+      "iter": 1.0
+     }
+    ]
+   ]
+  }
+ }
+}

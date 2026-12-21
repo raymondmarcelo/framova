@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Framova screen</title>
+<!--
+  What the MacBook's screen shows in the hero image: Framova's Home (app.css .home-page numbers), 1440 x 936 =
+  the MacBook Air 13 screen shape (2560 x 1664). Rendered to src/screen.png by render.sh, then put on the 3D model by
+  Blender (render_mac.py). The link bar is the point of the picture: link pasted, field lit up.
+-->
+<style>
+@font-face { font-family: "Space Grotesk"; src: url("../assets/fonts/SpaceGrotesk-Variable.woff2") format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "DM Sans"; src: url("../assets/fonts/DMSans-Variable.woff2") format("woff2"); font-weight: 100 1000; }
+@font-face { font-family: "Space Mono"; src: url("../assets/fonts/SpaceMono-Regular.woff2") format("woff2"); font-weight: 400; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1440px; height: 936px; overflow: hidden; background: #000; color: #fff; }
+body { font: 500 16px/1.4 "Space Grotesk", system-ui, sans-serif; letter-spacing: -0.03em; -webkit-font-smoothing: antialiased; display: flex; }
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rail { width: 60px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 44px; }
+.rail .lg { width: 34px; height: 34px; border-radius: 9px; background: #fff; display: grid; place-items: center; margin-bottom: 10px; }
+.rail .lg svg { width: 24px; height: 24px; }
+.rail i { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: #ffffff99; }
+.rail i.on { background: #ffffff1a; color: #fff; }
+.frame { position: relative; flex: 1; margin: 36px 8px 8px 0; border-radius: 26px; overflow: hidden; background: #95aba7; isolation: isolate; }
+.frame canvas.sky, .frame .sky-ascii { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.sky-ascii canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .36; }
+.sky-ascii canvas:first-child { mix-blend-mode: overlay; }
+.sky-ascii canvas:last-child { mix-blend-mode: plus-lighter; filter: blur(.6px); }
+.home { padding-top: 120px; }
+.glass { position: relative; z-index: 0; border: 1px solid #ffffff26; }
+.glass::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #25312f69; backdrop-filter: blur(17px); }
+.hero { width: 704px; margin: 0 auto; }
+.tabs { display: flex; gap: 4px; align-items: flex-end; }
+.tabs span { position: relative; height: 48px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: -0.04em; border-radius: 16px 16px 0 0; }
+.tabs span.on { background: #000; }
+.tabs span.on::after { content: ""; position: absolute; left: 100%; bottom: 0; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, #000 16.5px); }
+.tabs .open { margin-left: auto; }
+.hcard { padding: 16px 16px 18px; border-radius: 0 24px 24px 24px; background: #000; }
+.drop { height: 64px; padding: 7px 7px 7px 20px; display: flex; align-items: center; gap: 12px; border-radius: 14px; background: #101010;
+  border: 1px solid #ffffffb3; box-shadow: 0 0 0 4px #ffffff26; }
+.drop .url { flex: 1; font-size: 16px; color: #fff; }
+.drop .url::after { content: ""; display: inline-block; width: 1.5px; height: 19px; background: #fff; margin-left: 2px; vertical-align: -3px; }
+.drop .go { height: 48px; padding: 0 22px; border-radius: 10px; background: #fff; color: #000; display: inline-flex; align-items: center; font-weight: 600; letter-spacing: -0.04em; }
+.below { display: flex; gap: 28px; margin-top: 17px; font-size: 14px; font-weight: 600; letter-spacing: -0.04em; }
+.below span { display: inline-flex; align-items: center; gap: 8px; }
+.pills { display: flex; justify-content: center; gap: 8px; margin-top: 38px; }
+.pill { height: 38px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 100px; font-size: 14px; letter-spacing: -0.05em; }
+.recent { margin-top: 96px; padding: 0 50px; }
+.rh { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; text-shadow: 0 1px 2px #12201fcc, 0 0 10px #12201fb3; }
+.rh b { font-weight: 600; }
+.rh a { font-size: 14px; font-weight: 600; }
+.projs { display: flex; gap: 16px; }
+.proj { width: 257px; padding: 7px 7px 8px; border-radius: 18px; background: #0c1312b3; border: 1px solid #ffffff1f; }
+.proj .th { position: relative; height: 136px; border-radius: 12px; overflow: hidden; background: #111 center 18% / cover no-repeat; box-shadow: inset 0 0 0 1px #ffffff26; }
+.proj .new { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 100px; background: #000000b3; font-size: 11px; font-weight: 600; }
+.proj .meta { margin-top: 10px; padding: 0 5px; }
+.proj .meta b { display: block; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj .meta small { display: block; color: #ffffffb8; font-size: 12px; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="rail">
+  <span class="lg"><svg viewBox="0 0 64 64"><path d="M24 10 H21 A8 8 0 0 0 13 18 V52 A8 8 0 0 0 21 60 H34 A8 8 0 0 0 42 52 V32" fill="none" stroke="#000" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 2 Q43.4 12.6 54 14 Q43.4 15.4 42 26 Q40.6 15.4 30 14 Q40.6 12.6 42 2 Z" fill="#000"/></svg></span>
+  <i class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg></i>
+  <i><svg class="i" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg></i>
+  <i><svg class="i" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></i>
+  <i><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></i>
+</div>
+<div class="frame">
+  <canvas class="sky"></canvas>
+  <div class="sky-ascii"><canvas></canvas><canvas></canvas></div>
+  <div class="home">
+    <div class="hero">
+      <div class="tabs">
+        <span class="on"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Clip long video</span>
+        <span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/></svg>Live hunt</span>
+        <span class="open"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Open editor</span>
+      </div>
+      <div class="hcard">
+        <div class="drop" id="drop">
+          <svg class="i" viewBox="0 0 24 24" style="color:#ffffffb8"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+          <span class="url">https://www.twitch.tv/videos/2290417733</span>
+          <span class="go">Get clips in 1 click</span>
+        </div>
+        <div class="below">
+          <span><svg class="i" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg>Upload</span>
+          <span><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Find newest videos</span>
+        </div>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill glass"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3"/></svg>Clip gaming streams</span>
+      <span class="pill glass"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/></svg>Live hunt</span>
+      <span class="pill glass"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h3l2-5 3 10 2-5h6"/></svg>Speech cleanup</span>
+      <span class="pill glass"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/></svg>Reframe</span>
+      <span class="pill glass"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Review</span>
+    </div>
+    <div class="recent">
+      <div class="rh"><b>Recent projects</b><a>View all ›</a></div>
+      <div class="projs">
+        <div class="proj"><div class="th" style="background-image:url(src/thumb3.jpg)"><span class="new">New</span></div><div class="meta"><b>Bro went through EVERY emotion</b><small>12 clips | Nov 29</small></div></div>
+        <div class="proj"><div class="th" style="background-image:url(src/thumb1.jpg)"><span class="new">New</span></div><div class="meta"><b>Bro can finally say he made it</b><small>9 clips | Nov 29</small></div></div>
+        <div class="proj"><div class="th" style="background-image:url(src/thumb2.jpg)"></div><div class="meta"><b>Michael Jackson of streaming</b><small>15 clips | Nov 28</small></div></div>
+        <div class="proj"><div class="th" style="background-image:url(src/thumb4.jpg)"></div><div class="meta"><b>Speed should listen to this guy</b><small>8 clips | Nov 27</small></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../assets/sky.js"></script>
+<script>
+  const f = document.querySelector(".frame");
+  if (window.CloudBackground) CloudBackground.mount(f.querySelector("canvas.sky"), { seed: 1, speed: 0 });
+  if (window.AsciiSky) AsciiSky.mount(f.querySelector(".sky-ascii"));
+</script>
+</body>
+</html>

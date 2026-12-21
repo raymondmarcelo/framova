@@ -1,0 +1,4 @@
+# Mac scripts must keep Unix line ends (a CRLF script will not run on the Mac)
+*.sh text eol=lf
+*.command text eol=lf
+mac/Framova text eol=lf

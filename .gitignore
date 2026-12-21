@@ -1,0 +1,14 @@
+# Your data: downloads, runs, music, settings (big + personal)
+workspace/
+# Python environment and caches (rebuilt by the installer)
+.venv/
+__pycache__/
+*.pyc
+# Built zips
+dist/
+# Logs and session notes
+*.log
+agent-session.jsonl
+resume-sessions.txt
+usage.json
+.claude/settings.local.json

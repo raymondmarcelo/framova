@@ -1,0 +1,8 @@
+faster-whisper      # speech to text, runs on this Mac
+av<19               # av 19 removed an option faster-whisper still passes
+opencv-python-headless<5  # face finding + frame cropping (5.x removed the face detector used here)
+numpy
+pillow              # captions, hook, watermark
+yt-dlp              # downloads (only the audio, then only the chosen moments)
+yt-dlp-ejs          # YouTube challenge solver for yt-dlp (runs with node/deno)
+streamlink          # live hunt recording

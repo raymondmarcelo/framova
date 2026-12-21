@@ -1,0 +1,12 @@
+# Stream Clipper on Windows - the exact versions that work together (same as on the Mac)
+faster-whisper==1.2.1
+ctranslate2==4.9.0
+av==18.1.0                  # av 19 removed an option faster-whisper still passes
+opencv-python-headless==4.14.0.94   # 5.x removed the face detector used here
+numpy==2.5.5
+pillow==13.0.0
+yt-dlp==2026.11.23
+yt-dlp-ejs==0.8.0          # solves YouTube's player challenges (needs node or deno); without it YouTube asks "confirm you're not a bot"
+streamlink==8.6.3
+huggingface-hub
+safetensors==0.8.0

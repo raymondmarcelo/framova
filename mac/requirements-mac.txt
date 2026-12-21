@@ -1,0 +1,14 @@
+# Framova on the Mac - the exact versions the Windows copy runs (its .venv, 2026-12-01)
+faster-whisper==1.2.1
+ctranslate2==4.9.0
+av==18.1.0                  # av 19 removed an option faster-whisper still passes
+opencv-python-headless==4.14.0.94   # 5.x removed the face detector used here
+numpy==2.5.5
+pillow==13.0.0
+yt-dlp[default]==2026.11.23  # with its download helpers (brotli, websockets...), as on Windows
+yt-dlp-ejs==0.8.0          # solves YouTube's player challenges (needs node or deno)
+streamlink==8.6.3
+huggingface-hub==2.4.0
+safetensors==0.8.0
+onnxruntime==1.32.0
+tokenizers==0.23.3

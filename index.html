@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cloud Background</title>
+  <style>
+    :root {
+      --sky: #98b0ac;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.7);
+      --glass: rgba(110, 120, 112, 0.38);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--sky); color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+    /* The background: fixed, full-bleed, behind everything */
+    #sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; image-rendering: pixelated; }
+
+    /* Demo content — replace with your homepage */
+    .hero { position: relative; z-index: 1; min-height: 100%; display: flex; flex-direction: column;
+      align-items: center; padding: 14vh 16px 24px; text-align: center; }
+    h1 { font-size: clamp(28px, 4.4vw, 48px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 14px;
+      text-shadow: 0 1px 20px rgba(60, 80, 80, 0.25); }
+    p { margin: 0 0 32px; color: var(--muted); font-size: 15px; }
+    .card { width: min(640px, 100%); padding: 20px 22px; border-radius: 16px; text-align: left;
+      background: var(--glass); backdrop-filter: blur(18px) saturate(1.1); -webkit-backdrop-filter: blur(18px) saturate(1.1);
+      border: 1px solid rgba(255,255,255,0.12); }
+    .card b { font-weight: 500; }
+    .card small { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <main class="hero">
+    <h1>Your headline here.<br />Second line of the headline.</h1>
+    <p>Placeholder text to show the background in context.</p>
+    <div class="card"><b>A frosted card</b><br /><small>Shows how glass panels read over the sky.</small></div>
+  </main>
+
+  <script src="cloud-background.js"></script>
+  <script>
+    // add ?bare to the URL to hide the demo content
+    if (location.search.includes('bare')) document.querySelector('.hero').style.display = 'none';
+    CloudBackground.mount(document.getElementById('sky'));
+  </script>
+</body>
+</html>

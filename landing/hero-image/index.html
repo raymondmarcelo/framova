@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Framova hero image</title>
+<!--
+  Framova hero image, stan.store's hero idea with ONE message.
+    - src/laptop.png = the user's MacBook Air 3D model rendered in Blender (render_mac.py) with Framova's Home on its screen (screen.html -> src/screen.png)
+    - 01: the link bar pops out of the screen, a cursor clicks it ("click and paste")
+    - 02: a light arc carries it to the user's Shorts thumbnails (src/thumb1-4.jpg), fanned out on the right
+  Type and details = www.wafer.ai, measured live: DM Sans 500 headings (-0.02em), Space Grotesk text, Space Mono caps
+  labels in a glass pill with a green dot, dot + thin white line annotations, .v2-glass frost (#25312f, 1px #ffffff26).
+  The sky version has Wafer's cloud sky (sky.js: pixel clouds + ASCII texture); the plain one is transparent.
+  LAPTOP_* below = where render_mac.py says the screen's link bar landed (POINTS, 2400x1600 render shown at 1080x720).
+-->
+<style>
+@font-face { font-family: "Space Grotesk"; src: url("../assets/fonts/SpaceGrotesk-Variable.woff2") format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "DM Sans"; src: url("../assets/fonts/DMSans-Variable.woff2") format("woff2"); font-weight: 100 1000; }
+@font-face { font-family: "Space Mono"; src: url("../assets/fonts/SpaceMono-Regular.woff2") format("woff2"); font-weight: 400; }
+:root { --ui: "Space Grotesk", system-ui, sans-serif; --display: "DM Sans", system-ui, sans-serif; --mono: "Space Mono", ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1600px; height: 1000px; overflow: hidden; background: transparent; }
+body { position: relative; color: #fff; font: 400 16px/24px var(--ui); -webkit-font-smoothing: antialiased; }
+body.sky { background: #95aba7; }
+.bgsky { display: none; position: absolute; inset: 0; }
+body.sky .bgsky { display: block; }
+.bgsky canvas.sky, .bgsky .sky-ascii { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky-ascii canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .36; }
+.sky-ascii canvas:first-child { mix-blend-mode: overlay; }
+.sky-ascii canvas:last-child { mix-blend-mode: plus-lighter; filter: blur(.6px); }
+
+.lines { position: absolute; inset: 0; pointer-events: none; }
+.laptop { position: absolute; left: 120px; top: 150px; width: 1080px; height: 720px; filter: drop-shadow(0 40px 50px #1a2b2840); }
+
+/* Wafer glass */
+.glass { position: relative; z-index: 0; border: 1px solid #ffffff26; }
+.glass::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #25312fb3; backdrop-filter: blur(27px); }
+
+/* step labels: Wafer's badge (Space Mono caps, green dot, glass pill) over a DM Sans 500 line */
+.step { position: absolute; display: flex; flex-direction: column; gap: 12px; }
+.badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 100px;
+  font: 400 13px/1 var(--mono); text-transform: uppercase; letter-spacing: -0.02em; }
+.badge i { width: 7px; height: 7px; border-radius: 50%; background: #5cff7a; box-shadow: 0 0 8px #5cff7a; }
+.step h2 { margin: 0; font: 500 40px/40px var(--display); letter-spacing: -0.02em; text-shadow: 0 2px 18px #1a2b2866; }
+.s1 { left: 60px; top: 70px; }
+.s2 { left: 1150px; top: 196px; }
+
+/* 01: the link bar, popped out of the screen (Home's link card, bigger) */
+.pop { position: absolute; left: 50px; top: 560px; width: 680px; padding: 12px; border-radius: 22px; background: #000;
+  box-shadow: 0 40px 70px -24px #0b1715cc, 0 0 0 1px #ffffff1f; transform: rotate(-2deg); }
+.field { height: 72px; padding: 8px 8px 8px 20px; display: flex; align-items: center; gap: 12px; border-radius: 14px; background: #101010;
+  border: 1px solid #ffffffcc; box-shadow: 0 0 0 5px #ffffff2b; }
+.field svg { width: 20px; height: 20px; flex: none; fill: none; stroke: #ffffffb8; stroke-width: 1.7; stroke-linecap: round; }
+.field .url { flex: 1; font: 500 18px var(--ui); letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; }
+.field .url::after { content: ""; display: inline-block; width: 2px; height: 21px; background: #fff; margin-left: 2px; vertical-align: -4px; }
+.field .go { height: 56px; padding: 0 22px; border-radius: 10px; background: #fff; color: #000; display: inline-flex; align-items: center;
+  font: 600 17px var(--ui); letter-spacing: -0.05em; white-space: nowrap; }
+.cursor { position: absolute; left: 432px; top: 604px; width: 34px; height: 46px; filter: drop-shadow(0 4px 6px #0008); }
+.ripple { position: absolute; left: 414px; top: 586px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ffffffcc; box-shadow: 0 0 0 10px #ffffff2e; }
+.tip { position: absolute; left: 470px; top: 662px; height: 30px; padding: 0 12px; border-radius: 8px; background: #fff; color: #000;
+  display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--ui); letter-spacing: -0.04em; box-shadow: 0 10px 24px -10px #0009; }
+.tip kbd { font: 400 11px var(--mono); padding: 2px 5px; border-radius: 4px; background: #eef1f0; color: #333; }
+
+/* 02: the clips, fanned out */
+.fan { position: absolute; left: 1120px; top: 300px; width: 440px; height: 520px; }
+.clip { position: absolute; width: 200px; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; background: #111 center / cover no-repeat;
+  box-shadow: 0 0 0 1px #ffffff40, 0 30px 50px -20px #0b1715d9, 0 8px 18px -8px #0008; }
+.clip .ok { position: absolute; left: 10px; top: 10px; height: 26px; padding: 0 10px; border-radius: 100px; background: #000000b3;
+  display: inline-flex; align-items: center; gap: 6px; font: 400 11px var(--mono); text-transform: uppercase; }
+.clip .ok i { width: 6px; height: 6px; border-radius: 50%; background: #5cff7a; }
+.c1 { left: 0; top: 60px; transform: rotate(-9deg); }
+.c2 { left: 70px; top: 20px; transform: rotate(-3deg); }
+.c3 { left: 150px; top: 40px; transform: rotate(4deg); }
+.c4 { left: 222px; top: 96px; transform: rotate(10deg); }
+.count { position: absolute; left: 1196px; top: 866px; height: 34px; padding: 0 14px; border-radius: 100px; display: inline-flex; align-items: center; gap: 8px;
+  font: 500 15px var(--ui); letter-spacing: -0.04em; background: #fff; color: #000; box-shadow: 0 14px 30px -14px #0b1715cc; }
+.count svg { width: 16px; height: 16px; fill: none; stroke: #000; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="bgsky"><canvas class="sky"></canvas><div class="sky-ascii"><canvas></canvas><canvas></canvas></div></div>
+
+<!-- lines under everything: screen bar -> popped-out bar, popped-out bar -> clips -->
+<svg class="lines" viewBox="0 0 1600 1000" aria-hidden="true">
+  <defs><filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <path d="M 560 684 C 700 990, 1060 990, 1188 880" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="12" filter="url(#glow)"/>
+  <path d="M 560 684 C 700 990, 1060 990, 1188 880" fill="none" stroke="#fff" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
+
+<img class="laptop" src="src/laptop.png" alt="">
+
+<!-- dot on the link bar inside the screen + line to the popped-out bar (Wafer's chart annotation) -->
+<svg class="lines" viewBox="0 0 1600 1000" aria-hidden="true">
+  <path id="lead" d="" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 5"/>
+  <circle id="dot-ring" r="11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+  <circle id="dot" r="5" fill="#fff"/>
+</svg>
+
+<div class="step s1"><span class="badge glass"><i></i>Step 01 · click to paste</span><h2>Paste your link</h2></div>
+
+<div class="pop">
+  <div class="field">
+    <svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+    <span class="url">twitch.tv/videos/2290417733</span>
+    <span class="go">Get clips in 1 click</span>
+  </div>
+</div>
+<span class="ripple"></span>
+<svg class="cursor" viewBox="0 0 34 46"><path d="M3 2 L3 36 L11 28.5 L16.5 41.5 L22.5 39 L17 26.5 L28 26.5 Z" fill="#fff" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/></svg>
+<span class="tip">Click, then paste <kbd>Ctrl V</kbd></span>
+
+<div class="step s2"><span class="badge glass"><i></i>Step 02 · minutes later</span><h2>Get your clips</h2></div>
+<div class="fan">
+  <div class="clip c1" style="background-image:url(src/thumb1.jpg)"></div>
+  <div class="clip c2" style="background-image:url(src/thumb2.jpg)"></div>
+  <div class="clip c3" style="background-image:url(src/thumb3.jpg)"></div>
+  <div class="clip c4" style="background-image:url(src/thumb4.jpg)"><span class="ok"><i></i>Ready</span></div>
+</div>
+<span class="count"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Captions, cuts and music done</span>
+
+<script src="../assets/sky.js"></script>
+<script>
+  // where the link bar sits on the rendered laptop screen (render_mac.py POINTS x shown/rendered width, + the image's left/top)
+  const LAPTOP_LEFT = 120, LAPTOP_TOP = 150, SCALE = 1080 / 2400, FIELD = [924 * SCALE, 497 * SCALE];
+  const dx = LAPTOP_LEFT + FIELD[0], dy = LAPTOP_TOP + FIELD[1];
+  for (const id of ["dot", "dot-ring"]) { const c = document.getElementById(id); c.setAttribute("cx", dx); c.setAttribute("cy", dy); }
+  document.getElementById("lead").setAttribute("d", `M ${dx} ${dy} C ${dx - 30} ${dy + 120}, ${dx - 60} ${dy + 170}, ${dx - 100} 566`);
+  if (new URLSearchParams(location.search).get("bg") === "sky") {
+    document.body.classList.add("sky");
+    const b = document.querySelector(".bgsky");
+    if (window.CloudBackground) CloudBackground.mount(b.querySelector("canvas.sky"), { seed: 3, speed: 0 });
+    if (window.AsciiSky) AsciiSky.mount(b.querySelector(".sky-ascii"));
+  }
+</script>
+</body>
+</html>

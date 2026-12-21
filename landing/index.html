@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Framova - Paste a link, get Shorts</title>
+<meta name="description" content="Paste a stream link. Framova finds the moments worth posting and edits them into vertical Shorts with captions, cuts and music. $67 to get started.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/DMSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/SpaceGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<!--
+  Framova landing page.
+  LAYOUT = stan.store, section for section (user: "the layout has to be like stan.store", "$67 to get started", "think of a
+    way the message is delivered quickly"): nav -> split hero (headline, one line, one button, product picture right) ->
+    example cards row -> wall of tiles -> one big stat -> product with bubbles -> price comparison -> three short points ->
+    final call -> footer. Measured live at 1710 px: hero h1 72, section titles 32 centred, 0% stat 80.
+  LOOK = Wafer only (www.wafer.ai = Framova's brand identity): sage sky + ASCII texture + pixel clouds (assets/sky.js),
+    DM Sans headings, Space Grotesk text, Space Mono labels, white pills, black sections, dark frost cards.
+  The message in 3 seconds: "Paste a link. Get viral Shorts." + the picture shows exactly that (link bar -> clips).
+  [Brackets] = placeholders for the user.
+-->
+
+<!-- 1. header (Stan: logo, three links, buttons right) -->
+<header class="nav" id="top">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="Framova home">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 10 H21 A8 8 0 0 0 13 18 V52 A8 8 0 0 0 21 60 H34 A8 8 0 0 0 42 52 V32"/><path class="nova" d="M42 2 Q43.4 12.6 54 14 Q43.4 15.4 42 26 Q40.6 15.4 30 14 Q40.6 12.6 42 2 Z"/></svg>
+      <span>framova</span>
+    </a>
+    <nav class="links">
+      <a href="#how">How it works</a>
+      <a href="#clips">Clips</a>
+      <a href="#price">Price</a>
+    </nav>
+    <a class="btn white sm" href="#price">Get started</a>
+  </div>
+</header>
+
+<!-- 2. hero (Stan: split, headline left, product picture right, slanted bottom edge) -->
+<section class="sky-band hero" aria-label="Framova">
+  <canvas class="sky" aria-hidden="true"></canvas>
+  <div class="sky-ascii" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+  <div class="wrap hero-in">
+    <div class="hero-txt">
+      <h1>Paste a link.<br><span class="soft">Get viral Shorts.</span></h1>
+      <p class="lead">Framova watches your whole stream, finds the moments worth posting and edits them into vertical Shorts with captions, cuts and music.</p>
+      <div class="cta">
+        <a class="btn white lg" href="#price">Get started for $67 <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <span class="cta-note">[One-time] · Windows &amp; Mac</span>
+      </div>
+    </div>
+
+    <!-- the picture: link bar on the laptop -> popped out with a click -> the clips (same idea as hero-image/) -->
+    <div class="hero-vis" aria-hidden="true">
+      <img class="hv-laptop" src="assets/hero/laptop.webp" alt="">
+      <svg class="hv-lines" viewBox="0 0 100 80" preserveAspectRatio="none">
+        <path class="lead-line" d="M 31 15.9 C 29 28, 25 38, 21 47.6"/>
+        <path class="arc-glow" d="M 53 56 C 62 70, 77 64, 80 43"/>
+        <path class="arc" d="M 53 56 C 62 70, 77 64, 80 43"/>
+      </svg>
+      <span class="hv-dot"></span>
+      <div class="hv-pop">
+        <div class="hv-field">
+          <svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+          <span class="url">twitch.tv/videos/2290417733</span>
+          <span class="go">Get clips</span>
+        </div>
+      </div>
+      <span class="hv-ripple"></span>
+      <svg class="hv-cursor" viewBox="0 0 34 46"><path d="M3 2 L3 36 L11 28.5 L16.5 41.5 L22.5 39 L17 26.5 L28 26.5 Z"/></svg>
+      <div class="hv-fan">
+        <div class="hv-clip c1" style="background-image:url(assets/hero/clip1.webp)"></div>
+        <div class="hv-clip c2" style="background-image:url(assets/hero/clip3.webp)"></div>
+        <div class="hv-clip c3" style="background-image:url(assets/hero/clip4.webp)"><span class="ok"><i></i>Ready</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+<!-- 3. example cards (Stan: "The Best Creators Use Stan", a row of creator cards) -->
+<section class="wrap sec" id="clips">
+  <div class="head">
+    <h2>Clips worth posting</h2>
+    <p class="sub">Every pick makes sense to a stranger in the first five seconds.</p>
+  </div>
+  <div class="ex-row">
+    <article class="ex"><div class="ex-pic" style="background-image:url(assets/hero/clip3.webp)"></div>
+      <div class="ex-txt"><b>Bro went through EVERY emotion</b><span class="dim">0:41 · 1080 × 1920</span><span class="chip">Score 94 · Hook A</span></div></article>
+    <article class="ex"><div class="ex-pic" style="background-image:url(assets/hero/clip1.webp)"></div>
+      <div class="ex-txt"><b>Bro can finally say he made it</b><span class="dim">0:38 · 1080 × 1920</span><span class="chip">Score 91 · Hook A</span></div></article>
+    <article class="ex"><div class="ex-pic" style="background-image:url(assets/hero/clip2.webp)"></div>
+      <div class="ex-txt"><b>Michael Jackson of streaming</b><span class="dim">0:29 · 1080 × 1920</span><span class="chip">Score 88 · Hook B</span></div></article>
+    <article class="ex"><div class="ex-pic" style="background-image:url(assets/hero/clip4.webp)"></div>
+      <div class="ex-txt"><b>Speed should listen to this guy</b><span class="dim">0:33 · 1080 × 1920</span><span class="chip">Score 86 · Hook B</span></div></article>
+  </div>
+</section>
+
+<!-- 4. wall of tiles (Stan: "See What People Are Saying" masonry on a tinted band -> what every clip gets, on the sky) -->
+<section class="sky-band wall" id="how">
+  <canvas class="sky" aria-hidden="true"></canvas>
+  <div class="sky-ascii" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+  <div class="wrap">
+    <div class="head">
+      <h2>Everything a clip needs.<br><span class="soft">Done for you.</span></h2>
+      <p class="sub">What Framova does to every clip before you see it.</p>
+    </div>
+    <div class="tiles">
+      <article class="tile"><div class="short s-dg"><div class="cam"></div><div class="game g3"></div><div class="cap">WE <b class="k-g">ACTUALLY</b> DID IT</div></div>
+        <h3>Every word captioned</h3><p>Each clip is transcribed again from its own audio, so the captions match what was said.</p></article>
+      <article class="tile"><span class="t-ic"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg></span>
+        <h3>Picks in 5 seconds</h3><p>Context a stranger gets by second five, the payoff after. Nothing that needs the last hour of stream.</p></article>
+      <article class="tile"><div class="split"><span class="sp-cam">Facecam</span><span class="sp-line"></span><span class="sp-game">Gameplay</span></div>
+        <h3>Cam on top, game below</h3><p>Your facecam is found and framed for you, for the whole clip.</p></article>
+      <article class="tile"><div class="wv" data-n="48" data-seed="2" data-rise="1"></div>
+        <h3>Music on the payoff</h3><p>The song's drop lands on the moment, never in the middle of a sentence.</p></article>
+      <article class="tile"><div class="cuts"><span></span><span class="x"></span><span></span><span class="x"></span><span></span></div>
+        <h3>Dead air cut out</h3><p>Pauses and filler are trimmed with tight jump cuts. The good part stays.</p></article>
+      <article class="tile"><span class="hook">He waited 3 years for this</span>
+        <h3>A hook title</h3><p>A title on screen from the first second, written for the moment.</p></article>
+      <article class="tile"><span class="t-ic"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.8"/><path d="M4.8 4.8a4.5 4.5 0 0 0 0 6.4M11.2 4.8a4.5 4.5 0 0 1 0 6.4"/></svg></span>
+        <h3>Clips live streams</h3><p>Add a Twitch channel and finished clips arrive while the stream is still on.</p></article>
+      <article class="tile"><span class="t-ic"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></span>
+        <h3>Nothing posted for you</h3><p>No sign-ins to your accounts. You pick what goes up.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. one big stat (Stan: "0% Transaction Fees, Always.") -->
+<section class="wrap sec stat-one">
+  <div class="big-stat">
+    <span class="ring">1 link
+      <svg viewBox="0 0 220 120" aria-hidden="true"><path d="M 30 70 C 20 30, 120 8, 180 26 C 225 40, 214 96, 140 108 C 80 118, 18 104, 24 64 C 28 40, 70 22, 120 20"/></svg>
+    </span>
+    <span class="stat-txt">is all Framova needs.</span>
+  </div>
+</section>
+
+<!-- 6. product with bubbles (Stan: "Not just another link-in-bio", laptop + phone + round feature bubbles) -->
+<section class="wrap sec">
+  <div class="head">
+    <h2>Not just another clipper</h2>
+    <p class="sub">A full editor comes with it. Change any cut, word, song or effect before you export.</p>
+  </div>
+  <div class="prod">
+    <img class="prod-laptop" src="assets/hero/laptop.webp" alt="Framova's Home on a laptop: a stream link pasted in the link bar, recent projects below">
+    <div class="short prod-phone s-dg"><div class="title">He waited 3 years for this</div><div class="cam"></div><div class="game g3"></div><div class="cap">WE <b class="k-g">ACTUALLY</b> DID IT</div></div>
+    <span class="bub b1 glass"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="2"/><path d="M4 8h3M9 8h3M4 10.5h5"/></svg>Captions</span>
+    <span class="bub b2 glass"><svg viewBox="0 0 16 16"><path d="M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6Z"/></svg>AI edit</span>
+    <span class="bub b3 glass"><svg viewBox="0 0 16 16"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.3" cy="12.5" r="1.8"/><circle cx="11.3" cy="11" r="1.8"/></svg>Music</span>
+    <span class="bub b4 glass"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.8"/><path d="M4.8 4.8a4.5 4.5 0 0 0 0 6.4M11.2 4.8a4.5 4.5 0 0 1 0 6.4"/></svg>Live hunt</span>
+    <span class="bub b5 glass"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><path d="M5.6 5.2 14 12M5.6 10.8 14 4"/></svg>Timeline</span>
+    <span class="bub b6 glass"><svg viewBox="0 0 16 16"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg>Export</span>
+  </div>
+</section>
+
+<!-- 7. price comparison (Stan: "A Simpler Solution", a list of apps with prices and Stan's price under it) -->
+<section class="wrap sec" id="price">
+  <div class="head">
+    <h2>A simpler solution</h2>
+    <p class="sub">No more paying for five apps and an editor. Framova does it all.</p>
+  </div>
+  <div class="cmp">
+    <div class="cmp-row"><span class="ci"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg></span><div><b>AI clip finder</b><em>finds the moments</em></div><span class="cp">[$29/mo]</span></div>
+    <div class="cmp-row"><span class="ci"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="2"/><path d="M4 8h3M9 8h3M4 10.5h5"/></svg></span><div><b>Caption app</b><em>word-for-word captions</em></div><span class="cp">[$15/mo]</span></div>
+    <div class="cmp-row"><span class="ci"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><path d="M5.6 5.2 14 12M5.6 10.8 14 4"/></svg></span><div><b>Video editor</b><em>cuts, layout, effects</em></div><span class="cp">[$20/mo]</span></div>
+    <div class="cmp-row"><span class="ci"><svg viewBox="0 0 16 16"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.3" cy="12.5" r="1.8"/><circle cx="11.3" cy="11" r="1.8"/></svg></span><div><b>Music + sound effects</b><em>timed to the payoff</em></div><span class="cp">[$15/mo]</span></div>
+    <div class="cmp-row"><span class="ci"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg></span><div><b>Freelance editor</b><em>per clip</em></div><span class="cp">[$30/clip]</span></div>
+    <div class="cmp-total"><span>Total</span><s>[$109+/mo]</s></div>
+    <div class="cmp-us">
+      <div><b>Framova</b><em>All of it, on your PC</em></div>
+      <div class="cmp-price"><span>$67</span><em>[one-time]</em></div>
+    </div>
+    <a class="btn white wide" href="#">Get started for $67</a>
+  </div>
+</section>
+
+<!-- 8. three short points (Stan: No Coding Required / 1-Tap Checkout / Integrates with Your Favorite Apps) -->
+<section class="wrap sec">
+  <div class="points">
+    <div><span class="t-ic"><svg viewBox="0 0 16 16"><path d="M10 14a4.5 4.5 0 0 0 0 0M6.5 9.5l3-3M5.4 8 4 9.4a2.5 2.5 0 0 0 3.6 3.6L9 11.6M10.6 8 12 6.6A2.5 2.5 0 0 0 8.4 3L7 4.4"/></svg></span>
+      <h3>No editing skills needed</h3><p>Paste a link and press one button. Framova picks, cuts, captions and edits on its own.</p></div>
+    <div><span class="t-ic"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></span>
+      <h3>Runs on your PC</h3><p>Downloads, rendering and the editor run on your own computer. No export hours, no queue.</p></div>
+    <div><span class="t-ic"><svg viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></svg></span>
+      <h3>You stay in control</h3><p>Every clip opens in the editor. Keep what you like, change anything, post it yourself.</p></div>
+  </div>
+</section>
+
+<!-- 9. final call (Stan: "Try Stan for 14 Days Free" + one button) -->
+<section class="wrap sec">
+  <div class="final">
+    <h2>Start clipping for $67</h2>
+    <p class="dim">Paste your first link today.</p>
+    <a class="btn white lg" href="#">Get started <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+  </div>
+</section>
+</main>
+
+<!-- 10. footer (Stan: socials + logo left, links right) -->
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-l">
+      <div class="soc">
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="3"/><path d="M7 6v4l3.2-2z" class="fill"/></svg></a>
+        <a href="#" aria-label="TikTok"><svg viewBox="0 0 16 16"><path d="M9 2v8.5a2.5 2.5 0 1 1-2.5-2.5M9 2c.3 1.8 1.6 3 3.5 3.2"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3.5"/><circle cx="8" cy="8" r="2.8"/></svg></a>
+      </div>
+      <a class="logo" href="#top"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 10 H21 A8 8 0 0 0 13 18 V52 A8 8 0 0 0 21 60 H34 A8 8 0 0 0 42 52 V32"/><path class="nova" d="M42 2 Q43.4 12.6 54 14 Q43.4 15.4 42 26 Q40.6 15.4 30 14 Q40.6 12.6 42 2 Z"/></svg><span>framova</span></a>
+    </div>
+    <nav class="foot-links">
+      <a href="#how">How it works</a><a href="#price">Price</a><a href="#">Download</a><a href="#">Help</a><a href="#">Privacy Policy</a><a href="#">Terms and Conditions</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/sky.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>

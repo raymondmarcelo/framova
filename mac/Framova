@@ -1,0 +1,24 @@
+#!/bin/bash
+# Framova.app's program (Contents/MacOS/Framova). The app is ~/Framova: this copies the app's code there (your
+# workspace - projects, songs, sounds, settings - and the Python in .venv stay), puts your songs, sounds, overlays
+# and settings in on the very first start, runs the one-time setup in Terminal when the packages are missing or
+# changed, and otherwise starts Framova in the background (mac/start.sh).
+RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+ROOT="$HOME/Framova"
+mkdir -p "$ROOT" || exit 1
+
+# the code: refreshed from the app on every start, never touching workspace/ or .venv/
+/usr/bin/rsync -a --delete --exclude '/workspace/' --exclude '/.venv/' --exclude '__pycache__/' "$RES/app/" "$ROOT/" || {
+  /usr/bin/osascript -e 'display alert "Framova could not copy its files to your Framova folder."' >/dev/null; exit 1; }
+
+# first start: your media and settings (from the PC this app was built on; songs, sfx, overlays are in the code's assets/)
+if [ ! -d "$ROOT/workspace" ] && [ -d "$RES/workspace" ]; then
+  /bin/cp -R "$RES/workspace" "$ROOT/workspace"
+fi
+
+# Python + packages: set up once in Terminal (you see every step), again only when the package list changes
+if [ ! -x "$ROOT/.venv/bin/python" ] || ! /bin/cat "$ROOT/mac/requirements-mac.txt" "$ROOT/mac/constraints-mac.txt" | /usr/bin/cmp -s - "$ROOT/.venv/.framova-packages"; then
+  /usr/bin/open -a Terminal "$ROOT/mac/setup.command"
+  exit 0
+fi
+exec /bin/bash "$ROOT/mac/start.sh"

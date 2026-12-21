@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "about": "Reference Shorts the user picked as GOOD clips. Plain data (no provider-specific format): any AI (Claude, GPT...) gets them as text via sclip/refs.py. 'styles' = which editing styles they guide when picking moments (wholesome has its own refs). 'why' = what makes it work (Claude's read; edit freely).",
+  "patterns": [
+    "Start ON the action or the line that is the moment - never on warm-up talk.",
+    "One clear premise a stranger gets in 2-3 seconds (often from what he shouts).",
+    "Two shapes: one quick moment (8-16 s), or a chain of escalating reactions on one theme (30-50 s) where something new happens every few seconds.",
+    "End on the biggest reaction / the laugh / the punch line - not after it.",
+    "The streamer reacting loudly to the game (NPCs, cutscenes, fails) is the core; game dialogue is only the setup."
+  ],
+  "refs": [
+    {
+      "id": "kVk_Nwca6Wk",
+      "url": "https://www.youtube.com/shorts/kVk_Nwca6Wk",
+      "title": "I BEAT GTA 6!",
+      "channel": "IShowSpeed",
+      "seconds": 34,
+      "views": 6008902,
+      "kind": "stream clip",
+      "styles": [
+        "punch",
+        "hype",
+        "glow",
+        "classic",
+        "clean"
+      ],
+      "transcript_source": "YouTube auto-captions",
+      "transcript": "Yes. Kiss, bro. Make babies. Whatever you got to do, bro. What? What the [ __ ] was that, bro? Bro, I just played this game for 52 hours, bro. And we Bro, you can't be c Oh god. Say with life, bro. Say what? They both just died, bro. This is [ __ ] bro. Damn, bro. This is [ __ ] bro. some [ __ ] bro. Oh god, I'm my trolls.",
+      "why": "The big ending reaction: build-up (watching the final cutscene) -> shock ('what was that') -> emotional payoff that explains the stakes in his own words ('I just played this game for 52 hours ... they both just died'). Anyone gets it without context. 34 s."
+    },
+    {
+      "id": "3UkIP2lZTHM",
+      "url": "https://www.youtube.com/shorts/3UkIP2lZTHM",
+      "title": "IShowSpeed Beat GTA 6 in 52 Hours, But He Wasn't the First!",
+      "channel": "Tio Bit",
+      "seconds": 108,
+      "views": 312277,
+      "kind": "narrated recap",
+      "styles": [],
+      "transcript_source": "YouTube auto-captions",
+      "transcript": "IShowSpeed beat GTA 16 in 52 hours without sleeping, but someone finished it before him. And what happened to both of them is hard to believe. Check this out. The first streamer to finish was this guy, BryceXD from New Zealand. And New Zealand got the game before almost everyone else because of the time zone. He started the moment the game unlocked and didn't stop. Then he posted this screenshot, the credits rolling and the timer showing 39 hours and 38 minutes. He says he stayed awake for more than 50 hours with 14,000 people watching at the peak. But here's the best part. 15 hours later, he posted that he was still tired and that he had no idea what happened in the story. So he's going to play it all again. Now, Speed. He started it at midnight in the US. By then, New Zealand had been playing for about 18 hours. Before launch, he said he would take it slow, about 10 hours a day sleeping between streams. But after 30 hours straight, he called the game truly addicting and he never stopped. At 40 hours, he was past 80% of the story. And after 52 and 1/2 hours, he reached the ending. This was his reaction. >> Bro, I just played this game for 52 hours rolling. Oh my god. >> He was disappointed with the ending and he broke down crying live. >> I just played this game for 52 hours and they both just died, bro. I don't even understand, bro. Y'all don't understand. Bro, I have not slept, bro, for 52 hours, bro. I have truly immersed myself into this game, bro. >> And people still criticized him for rushing the game and for showing the ending live. So the first one to finish doesn't remember the story and the second one finished in tears. So tell me, would you rather finish first and forget everything or finish second and cry like Speed?",
+      "why": "Narrated recap (a voice-over tells the story with clips) - a different format, not cut straight from a stream. Kept for a future recap style; not used when picking stream moments."
+    },
+    {
+      "id": "nrf8gDfCNiY",
+      "url": "https://www.youtube.com/shorts/nrf8gDfCNiY",
+      "title": "IShowSpeed Playing GTA 6 for the First Time 😭",
+      "channel": "Skyftbl",
+      "seconds": 44,
+      "views": 4907460,
+      "kind": "stream clip",
+      "styles": [
+        "punch",
+        "hype",
+        "glow",
+        "classic",
+        "clean"
+      ],
+      "transcript_source": "YouTube auto-captions",
+      "transcript": "BRO, GIVE ME THAT CAR. [screaming] BRO, GIVE ME THE [ __ ] >> GET OUT. >> WHERE THE [ __ ] DO YOU think you're going? >> [music] >> Nah, see I feel bad now, bro. I feel bad, bro. Nah, I ain't going TO LIE. I AIN'T GOING TO LIE. HAVE IT BACK. HAVE IT BACK. HAVE IT BACK. HAVE IT BACK. I'm sorry. >> Get on the ground. >> Oh. OH [ __ ] THIS [music] BRO, THIS SLOW ASS CAR, BRO. OH MY GOSH. GET OUT. BRO, THIS SLOW ASS CAR, BRO. NO. >> [screaming]",
+      "why": "Escalating chaos with a twist: steals a car (shout), feels bad and gives it back (twist), gets arrested, then complains about the slow car. Fast beats, every few seconds something new; starts mid-action."
+    },
+    {
+      "id": "oOzXeZItxBw",
+      "url": "https://www.youtube.com/shorts/oOzXeZItxBw",
+      "title": "Kai Cenat Got Humbled On GTA VI 😭",
+      "channel": "Kai Cenat Live",
+      "seconds": 9,
+      "views": 1343196,
+      "kind": "stream clip",
+      "styles": [
+        "punch",
+        "hype",
+        "glow",
+        "classic",
+        "clean"
+      ],
+      "transcript_source": "YouTube auto-captions",
+      "transcript": "Face on them, business cards, everything. >> So if she actually >> Fine. you then.",
+      "why": "One beat, no warm-up: the situation is already on screen and Kai's instant reaction is the whole clip. 9 s - it ends the moment he's been humbled."
+    },
+    {
+      "id": "GoVqTZn7kSY",
+      "url": "https://www.youtube.com/shorts/GoVqTZn7kSY",
+      "title": "Kai Cenat Says The Reason He's Streaming GTA VI For His Younger Viewers 💀",
+      "channel": "Kai Cenat Live",
+      "seconds": 8,
+      "views": 967948,
+      "kind": "stream clip",
+      "styles": [
+        "punch",
+        "hype",
+        "glow",
+        "classic",
+        "clean"
+      ],
+      "transcript_source": "YouTube auto-captions",
+      "transcript": "I'm looking at it as an aspect of my younger self. When I was younger, chat, I couldn't get the game. So I had to watch people like the Rad Brad. Chat, we waited 13 years, bro.",
+      "why": "A talking moment that is one complete thought: it starts straight on the point ('an aspect of my younger self'), gives the why (couldn't get the game, watched others) and ends on the punch line ('we waited 13 years'). 8 s, nothing extra."
+    },
+    {
+      "id": "3MRX0q5R0SI",
+      "url": "https://www.youtube.com/shorts/3MRX0q5R0SI",
+      "title": "Speed Goes CRAZY on GTA 6 NPCs 😭💀",
+      "channel": "Skyftbl",
+      "seconds": 51,
+      "views": 1190712,
+      "kind": "stream clip",
+      "styles": [
+        "punch",
+        "hype",
+        "glow",
+        "classic",
+        "clean"
+      ],
+      "transcript_source": "YouTube auto-captions",
+      "transcript": "OH EDDIE, WAIT. CHECK, CAN I PICK THEM UP? I SAID GOOD MORNING. >> SORRY, BRO. >> BRO, see look, this is wrong with today's society. I said good morning and he looking at me like I said, man. OH, OH MY GOD. I JUST SEEN THE ROAD KILL. NO, BRO. THEY KILLED THE CHAMELEON. I'm about to throw it at him. [music] Bro, THAT'S NOT EVEN YOUR CAR. >> OKAY. OH MY GOD. >> DAMN. >> WHAT THE HELL? >> HEY HEY HEY HEY. MAN, BRO, LOOK AT YOUR ASS. OH HEY HEY COME BRO. Hey bro, hey bro, I'm just playing. >> [music]",
+      "why": "A chain of short NPC moments held together by one theme (Speed vs GTA 6 NPCs): it opens mid-shout, every few seconds there is a new loud reaction, and each one is understandable on its own. Ends on him backing off ('I'm just playing')."
+    },
+    {
+      "id": "RmFIAFchl-o",
+      "url": "https://www.youtube.com/shorts/RmFIAFchl-o",
+      "title": "iShowSpeed Calls Out Typical Gamer During Their Fortnite Stream! 😱😂",
+      "channel": "BKVC",
+      "seconds": 16,
+      "views": 330942,
+      "kind": "stream clip",
+      "styles": [
+        "punch",
+        "hype",
+        "glow",
+        "classic",
+        "clean"
+      ],
+      "transcript_source": "YouTube auto-captions",
+      "transcript": "All right, y'all ready? Yo, this is a squatter. >> Wait, wait, wait, wait. Typical gamer, bro. Really, >> bro? TG, take that >> Jinx was going tongue tongue tongue. I thought we were like switching it up. >> You trying to be funny. Oh, god. You trying to be funny, bro. Tap and I angle [laughter] like",
+      "why": "A crossover: a known streamer recognised live, quick back-and-forth roasting, ends on the laugh. 16 s, starts right on the recognition."
+    }
+  ]
+}
