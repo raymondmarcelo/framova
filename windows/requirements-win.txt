@@ -7,6 +7,5 @@ numpy==2.5.5
 pillow==13.0.0
 yt-dlp==2026.11.23
 yt-dlp-ejs==0.8.0          # solves YouTube's player challenges (needs node or deno); without it YouTube asks "confirm you're not a bot"
-streamlink==8.6.3
 huggingface-hub
 safetensors==0.8.0

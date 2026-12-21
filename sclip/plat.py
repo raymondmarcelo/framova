@@ -47,7 +47,7 @@ def find_in_dirs(name):
     return None
 
 
-# helper programs (ffmpeg, claude, streamlink) never flash a console window on Windows
+# helper programs (ffmpeg, claude) never flash a console window on Windows
 NO_WINDOW = {"creationflags": subprocess.CREATE_NO_WINDOW} if IS_WIN else {}
 
 

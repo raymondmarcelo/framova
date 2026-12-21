@@ -117,7 +117,7 @@ def check_inputs(n, links, window, length, style):
             raise ValueError("that link isn't a YouTube, Twitch or Kick video link")
         m = sources.info(u, timeout=90)
         if m.get("is_live") or m.get("live_status") in ("is_live", "is_upcoming"):
-            raise ValueError("this stream is live right now: use Live hunt, or wait until the VOD is up")
+            raise ValueError("this stream is live right now: wait until the recording is up")
         dur = float(m.get("duration") or 0)
         if b and dur and a >= dur:
             raise ValueError(f"timeframe starts after the video ends (it is {hms(dur)} long)")

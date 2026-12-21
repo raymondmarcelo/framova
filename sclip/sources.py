@@ -183,7 +183,7 @@ def find(count=5, query=None, links=None):
                 u = f"https://www.youtube.com/watch?v={u}"
             dur = float(e.get("duration") or 0)
             if not dur or dur < 120 or e.get("live_status") == "is_live":
-                continue   # no length = live right now (that is the live hunt's job) or not a video
+                continue   # no length = live right now or not a video
             key = slug(f"{(e.get('ie_key') or 'web').lower()}_{e.get('id')}", 60)
             if key in seen or any(o["url"] == u for o in out):
                 continue

@@ -6,14 +6,12 @@
   python clipper.py make --link URL [--window 1:00:00-2:00:00] [--count 5]
   python clipper.py make --picks-only           stop after picking (to review the list first)
   python clipper.py render RUN_ID               render the picks of a run made with --picks-only
-  python clipper.py live HANDLE                 hunt a live Twitch stream for chat spikes (Ctrl+C to stop)
   python clipper.py voice SHORT.mp4 LINE.m4a AT_SECONDS
   python clipper.py check                       check that everything is installed
 """
 import argparse
 import os
 import sys
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -32,10 +30,10 @@ from sclip import config  # noqa: E402
 
 def cmd_check():
     ok = True
-    for t in ("ffmpeg", "ffprobe", "yt-dlp", "streamlink"):
+    for t in ("ffmpeg", "ffprobe", "yt-dlp"):
         p = config.tool(t)
         print(f"{'ok ' if p else 'MISSING'} {t:10} {p or ''}")
-        ok &= bool(p) or t == "streamlink"
+        ok &= bool(p)
     for mod in ("faster_whisper", "cv2", "numpy", "PIL"):
         try:
             __import__(mod)
@@ -74,8 +72,6 @@ def main():
     m.add_argument("--picks-only", action="store_true")
     r = sub.add_parser("render")
     r.add_argument("run_id")
-    l = sub.add_parser("live")
-    l.add_argument("handle")
     v = sub.add_parser("voice")
     v.add_argument("clip")
     v.add_argument("line")
@@ -95,16 +91,6 @@ def main():
         from sclip import pipeline
         picks = config.read_json(config.RUNS / args.run_id / "picks.json", [])
         pipeline.render_picks(args.run_id, picks)
-    elif args.cmd == "live":
-        from sclip import live
-        h = live.start(args.handle)
-        print(f"hunting {args.handle}... Ctrl+C to stop")
-        try:
-            while True:
-                time.sleep(10)
-                print(f"  {h.status}, {len(h.chat_times)} chat msgs in last 2 min, {len(h.clips)} clips")
-        except KeyboardInterrupt:
-            h.stop()
     elif args.cmd == "voice":
         from sclip import voice
         out = Path(args.clip).with_name(Path(args.clip).stem + "_voice.mp4")

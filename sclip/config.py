@@ -29,7 +29,6 @@ def assets_editable():
 
 SRC = WORKSPACE / "sources"      # audio, transcripts, signals per source video
 RUNS = WORKSPACE / "runs"        # one folder per "make" run, holding the finished Shorts
-LIVE = WORKSPACE / "live"        # live hunt recordings
 LOGS = WORKSPACE / "logs"
 SETTINGS_FILE = WORKSPACE / "settings.json"
 STATE_FILE = WORKSPACE / "state.json"   # review decisions, schedule, versions
@@ -71,7 +70,7 @@ DEFAULTS = {
         "watermark": "",
         "watermark_opacity": 0.6,
     },
-    "streamers": [],                  # [{"platform": "twitch", "handle": "xqc", "name": "xQc", "permission": "unknown", "live_hunt": False}]
+    "streamers": [],                  # [{"platform": "twitch", "handle": "xqc", "name": "xQc", "permission": "unknown"}]
     "autopilot": {"enabled": False, "time": "09:00", "count": 10},
     "schedule": {"every_minutes": 90, "start": "10:00"},
     "workers": 0,                     # 0 = automatic
@@ -79,7 +78,7 @@ DEFAULTS = {
 
 
 def ensure_dirs():
-    for d in (WORKSPACE, SRC, RUNS, LIVE, LOGS):
+    for d in (WORKSPACE, SRC, RUNS, LOGS):
         d.mkdir(parents=True, exist_ok=True)
 
 
@@ -174,7 +173,7 @@ def workers():
 
 
 def tool(name):
-    """Find ffmpeg/ffprobe/yt-dlp/streamlink: the venv first, then PATH, then Homebrew."""
+    """Find ffmpeg/ffprobe/yt-dlp: the venv first, then PATH, then Homebrew."""
     from .plat import BIN, EXE, find_in_dirs
     for d in (BIN, Path(sys.executable).parent):   # the app's own copy first (bin/ on Windows, the venv)
         if (d / (name + EXE)).exists():

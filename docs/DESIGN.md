@@ -39,5 +39,5 @@ Scale: 12 label, 13 caption, 14 UI, 16 body, 20 emphasis, 24 heading, 32/48 disp
 - The Wafer video guides the typography and sage sky; clouds stay at the bottom and rise at the corners.
 - No marketing headline or introductory subtitle above the creation card (the user explicitly removed them).
 - Use the bundled Inter Variable font (`app/static/fonts`, with its OFL license); do not rely on Windows/macOS fallbacks.
-- Home search filters actual projects. Upload, link setup, live hunt, editor access, project menus and processing ETA stay functional.
+- Home search filters actual projects. Upload, link setup, editor access, project menus and processing ETA stay functional.
 - Scope the home layout to `.home-page`; project, setup and editor pages keep their existing dark surfaces.

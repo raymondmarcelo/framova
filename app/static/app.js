@@ -29,7 +29,6 @@ const ICONS = {
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
   folder: '<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   clip: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/>',
-  live: '<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/>',
   scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5 19 17M8 15.5 19 7"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   heart: '<path class="fillable" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
@@ -181,8 +180,7 @@ async function pollJobs() {
           j.status !== "running" ? h("button", { class: "iconbtn x", "aria-label": "Hide", onclick: () => { try { localStorage.setItem("hide_" + j.id, 1); } catch {} pollJobs(); } }, "✕") : null),
         h("pre", {}, j.log.slice(-2).join("\n"))));
     }
-    const live = ((S.summary && S.summary.live) || []).filter(l => l.status !== "stopped").length;
-    const sb = document.getElementById("stopall"); const nb = running.length + live;
+    const sb = document.getElementById("stopall"); const nb = running.length;
     sb.classList.toggle("busy", nb > 0); sb.dataset.n = nb;
     if (changed) { await loadBase(); if (route()[0] !== "edit") refresh(true); }
     else if (running.length && route()[0] === "p") refresh(true);
@@ -206,14 +204,14 @@ function showAI(list, serverNow) {
 function tickAI() { if (aiState.list.length) document.getElementById("aibar-time").textContent = fmtT(Date.now() / 1000 - aiState.skew - aiState.list[0].started); }
 setInterval(tickAI, 1000);
 document.getElementById("stopall").addEventListener("click", async () => {
-  if (!confirm("Stop everything that's running?\n\nDownloads, transcribing, Claude, rendering and live hunts stop now. Finished clips are kept.")) return;
-  try { const r = await api("/api/stop-all", {}); toast(r.jobs || r.live_hunts ? `Stopped ${r.jobs} task${r.jobs === 1 ? "" : "s"}` + (r.live_hunts ? ` and ${r.live_hunts} live hunt${r.live_hunts === 1 ? "" : "s"}` : "") : "Nothing was running"); }
+  if (!confirm("Stop everything that's running?\n\nDownloads, transcribing, Claude and rendering stop now. Finished clips are kept.")) return;
+  try { const r = await api("/api/stop-all", {}); toast(r.jobs ? `Stopped ${r.jobs} task${r.jobs === 1 ? "" : "s"}` : "Nothing was running"); }
   catch (e) { toast(e.message); }
   await loadBase(); refresh(); pollJobs();
 });
 
 // ---------- router
-const pages = { home, projects: projectsPage, p: projectPage, review: reviewAll, edit: editorPage, live: livePage, schedule: schedulePage, settings: settingsPage, setup: setupPage };
+const pages = { home, projects: projectsPage, p: projectPage, review: reviewAll, edit: editorPage, streamers: streamersPage, schedule: schedulePage, settings: settingsPage, setup: setupPage };
 function route() { return (location.hash.slice(1) || "home").split("/").map(decodeURIComponent); }
 let renderSeq = 0;
 async function render() {
@@ -371,7 +369,6 @@ function home() {
     h("div", { class: "hero" },
       h("nav", { class: "hero-tabs", "aria-label": "Create" },
         h("button", { class: "on", "aria-current": "page", onclick: () => $main.querySelector(".drop input")?.focus() }, icon("clip"), "Clip long video"),
-        h("button", { onclick: () => { location.hash = "#live"; } }, icon("live"), "Live hunt"),
         h("button", { class: "open", onclick: () => { const c = S.projects.find(p => p.clips); c ? (location.hash = "#p/" + c.id) : toast("Make a project first"); } }, icon("scissors"), "Open editor")),
       h("section", { class: "hero-card", "aria-label": "Add a video" }, drop,
         h("div", { class: "below" }, h("button", { class: "btn ghost", "aria-label": "Upload a video", onclick: () => fileInput.click() }, icon("folder"), "Upload"), fileInput,
@@ -379,7 +376,6 @@ function home() {
         opts)),
     h("nav", { class: "recipes", "aria-label": "Quick actions" },
       [["Clip gaming streams", "clip", () => $main.querySelector(".drop input")?.focus(), true],
-       ["Live hunt", "live", () => { location.hash = "#live"; }],
        ["Speech cleanup", "wand", () => toast("Open a clip, then press Speech cleanup in the editor")],
        ["Reframe", "grid", () => toast("Open a clip to adjust the facecam and gameplay layout in the editor")],
        ["Review", "heart", () => { location.hash = "#review"; }], ["Calendar", "cal", () => { location.hash = "#schedule"; }]]
@@ -568,7 +564,7 @@ function projCard(p) {
       fresh ? h("span", { class: "badge-new" }, "New") : null, cover, strip),
     h("div", { class: "meta" },
       h("div", { style: "min-width:0;flex:1" }, h("b", {}, p.title),
-        h("small", {}, h("span", {}, clips), h("i", { class: "sep" }), h("span", {}, fmtDate(p.created) + (p.live ? " · live hunt" : "")))),
+        h("small", {}, h("span", {}, clips), h("i", { class: "sep" }), h("span", {}, fmtDate(p.created)))),
       menuBtn));
 }
 function projMenu(p, x, y) {
@@ -4730,24 +4726,20 @@ function voiceTool(sh) {
     h("button", { class: "btn primary", style: "margin-top:14px", onclick: async () => { if (!dataUrl) return toast("Record a line first"); try { const r = await api("/api/voice", { run: E.run, name: E.name, audio: dataUrl, at: +at.value }); E.waitJob = r.job; pollJobs(); toast("Adding your voice…"); } catch (e) { toast(e.message); } } }, "Add my voice"));
 }
 
-// ======================================================= LIVE HUNT
-function livePage() {
+// ======================================================= STREAMERS
+function streamersPage() {
   const list = S.settings.streamers.map(x => ({ ...x }));
-  const liveBy = Object.fromEntries((S.summary.live || []).map(l => [l.handle, l]));
   const save = async () => { const r = await act(() => api("/api/streamers", { streamers: list }), "Saved"); S.settings.streamers = r.streamers; await loadBase(); refresh(); };
   const perm = { yes: "Allows clipping", ask: "Ask first", unknown: "Not checked", no: "Said no" };
   const hIn = h("input", { type: "text", placeholder: "handle, e.g. xqc", "aria-label": "Handle" }), nIn = h("input", { type: "text", placeholder: "Name for credits", "aria-label": "Name" });
   const pIn = h("select", { "aria-label": "Platform", style: "width:auto" }, ["twitch", "youtube", "kick"].map(p => h("option", { value: p }, p)));
-  return h("div", {}, h("div", { class: "topbar" }, h("div", { class: "crumbs" }, h("b", {}, "Live hunt & streamers"))),
+  return h("div", {}, h("div", { class: "topbar" }, h("div", { class: "crumbs" }, h("b", {}, "Streamers"))),
     h("div", { class: "page", style: "max-width:900px" },
-      h("p", { class: "hint", style: "margin:0 0 16px" }, "Live hunt records a Twitch stream and reads its public chat anonymously. When chat suddenly explodes it cuts that moment into a clip. Only clip streamers who allow it."),
+      h("p", { class: "hint", style: "margin:0 0 16px" }, "The streamers to look for when a project searches for new videos. Only clip streamers who allow it."),
       h("div", { class: "card" }, list.length ? list.map((x, i) => {
-        const lv = liveBy[x.handle.toLowerCase()]; const on = lv && lv.status !== "stopped";
-        return h("div", { class: "list-row" }, h("span", { class: "dot" + (on ? " on" : "") }),
-          h("span", { class: "t" }, h("b", { style: "color:var(--paper);font-weight:510" }, x.name), " ", h("span", { class: "faint" }, `${x.platform}/${x.handle}`), on ? h("span", { class: "hint" }, ` · ${lv.status} · ${lv.clips} clips`) : null),
+        return h("div", { class: "list-row" }, h("span", { class: "dot" }),
+          h("span", { class: "t" }, h("b", { style: "color:var(--paper);font-weight:510" }, x.name), " ", h("span", { class: "faint" }, `${x.platform}/${x.handle}`)),
           h("select", { "aria-label": "Permission", style: "width:auto", onchange: e => { x.permission = e.target.value; save(); } }, Object.entries(perm).map(([k, l]) => h("option", { value: k, selected: x.permission === k }, l))),
-          x.platform === "twitch" ? (on ? h("button", { class: "btn", onclick: () => act(() => api("/api/live/stop", { handle: x.handle }), "Stopped").then(() => loadBase().then(refresh)) }, "Stop hunting")
-            : h("button", { class: "btn primary", disabled: x.permission === "no", onclick: () => act(() => api("/api/live/start", { handle: x.handle }), "Live hunt started").then(() => loadBase().then(refresh)) }, "Start live hunt")) : h("span", { class: "hint" }, "used when searching"),
           h("button", { class: "iconbtn", "aria-label": "Remove " + x.name, onclick: () => { list.splice(i, 1); save(); } }, "✕"));
       }) : h("p", { class: "hint", style: "margin:0" }, "No streamers yet. Without any, new projects search YouTube.")),
       h("div", { class: "card" }, h("h2", { style: "margin-bottom:12px" }, "Add a streamer"), h("div", { class: "row", style: "flex-wrap:nowrap" }, pIn, hIn, nIn,

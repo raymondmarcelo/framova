@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from sclip import ai, autopilot, cleanup, config, exporting, guard, live, overlays, pick, pipeline, render, sources, styles, tracks, voice
+from sclip import ai, autopilot, cleanup, config, exporting, guard, overlays, pick, pipeline, render, sources, styles, tracks, voice
 from sclip import ending as wholesome
 from sclip.util import run, CANCEL, Stopped, log, set_log_hook, slug, stop_all
 
@@ -143,9 +143,6 @@ def fresh_start():
 
 def stop_everything():
     print("Stop all requested", flush=True)
-    hunts = [h for h, x in live.HUNTS.items() if x.status != "stopped"]
-    for h in hunts:
-        live.stop(h)
     running = [j for j in JOBS.values() if j["status"] == "running"]
     killed = stop_all()
     deadline = time.time() + 8   # let the job threads notice and finish cleaning up
@@ -156,7 +153,7 @@ def stop_everything():
             j["status"], j["error"] = "stopped", "stopped by you"
     if not any(j["status"] == "running" for j in JOBS.values()):
         CANCEL.clear()   # everything has stopped: don't leave later work (status checks, new runs) stuck
-    return {"jobs": len(running), "programs": killed, "live_hunts": len(hunts)}
+    return {"jobs": len(running), "programs": killed}
 
 
 def job_view(j, full=False):
@@ -195,7 +192,7 @@ def all_shorts(only_run=None):
                 "hook_mode": d.get("hook_mode") or styles.get(d.get("style"))["hook"].get("mode", "none"),
                 "music_off": bool(d.get("music_off")), "made": jf.stat().st_mtime, "voice": d.get("voice"),
                 "decision": meta.get("decision"), "scheduled": meta.get("scheduled"), "posted": meta.get("posted"),
-                "live": rd.name.startswith("live_"), "grades": d.get("grades") or {}, "analysis": d.get("analysis") or d.get("why", ""),
+                "grades": d.get("grades") or {}, "analysis": d.get("analysis") or d.get("why", ""),
                 "rank": d.get("rank"), "segments": d.get("segments") or [], "cuts": d.get("cuts") or [], "source": d.get("source", ""),
                 "source_title": d.get("source_title", ""), "text": d.get("text", ""),
                 "style": d.get("style") or "clean", "beats": d.get("beats") or [], "layout_choice": d.get("layout_choice") or "auto", "canvas": d.get("canvas") or [1080, 1920], "fps": d.get("fps", 30), "av_linked": d.get("av_linked", True), "audio_offset": d.get("audio_offset", 0), "audio_mix": d.get("audio_mix", []), "audio_original": d.get("audio_original"),
@@ -235,8 +232,7 @@ def project_info(rd, shorts=None):
             "progress": p.get("progress", 100), "detail": p.get("detail", ""), "eta": p.get("eta", 0), "now": time.time(), "clips": len(latest), "duration": p.get("duration", 0),
             "source_url": p.get("source_url", "") or (clips[0]["url"] if clips else ""), "options": p.get("options", {}),
             "channel": p.get("channel", "") or (clips[0]["channel"] if clips else ""), "window": p.get("window", ""),
-            "ai_warning": p.get("ai_warning", ""), "guard_note": p.get("guard_note", ""),
-            "live": rd.name.startswith("live_")}
+            "ai_warning": p.get("ai_warning", ""), "guard_note": p.get("guard_note", "")}
 
 
 def projects():
@@ -288,7 +284,6 @@ def summary():
         "scheduled": sum(1 for x in sh if x["scheduled"]),
         "posted": sum(1 for x in sh if x["posted"]),
         "total": len(sh),
-        "live": live.status(),
         "autopilot": autopilot.status(),
         "jobs": [job_view(j, j["kind"] == "make") for j in sorted(JOBS.values(), key=lambda j: -j["started"])[:8]],
         "disk_free_gb": round(config.disk_free_gb(), 1),
@@ -1457,16 +1452,6 @@ class Handler(BaseHTTPRequestHandler):
             s["streamers"] = clean
             config.save_settings(s)
             return {"streamers": clean}
-        if p == "/api/live/start":
-            st = next((x for x in config.load_settings()["streamers"] if x["handle"].lower() == d["handle"].lower()), {})
-            if st.get("permission") == "no":
-                raise RuntimeError("this streamer said no to clipping")
-            fresh_start()
-            h = live.start(d["handle"], st.get("name"))
-            return {"ok": True, "status": h.status}
-        if p == "/api/live/stop":
-            live.stop(d["handle"])
-            return {"ok": True}
         if p == "/api/autopilot":
             return autopilot.enable(d.get("time", "09:00"), int(d.get("count", 10))) if d.get("enabled") else autopilot.disable()
         if p == "/api/schedule/preview":
@@ -1519,7 +1504,7 @@ class Handler(BaseHTTPRequestHandler):
             LAN.reset()
             return LAN.info()
         if p == "/api/restart":   # the dashboard's Restart button: load the newest code (never while something runs)
-            busy = any(j["status"] == "running" for j in JOBS.values()) or any(x.status != "stopped" for x in live.HUNTS.values())
+            busy = any(j["status"] == "running" for j in JOBS.values())
             if busy:
                 return {"ok": False, "error": "Something is still running - restart when it's done"}
             import os
@@ -1533,7 +1518,7 @@ class Handler(BaseHTTPRequestHandler):
             threading.Timer(0.4, again).start()
             return {"ok": True}
         if p == "/api/quit":   # a newer copy of the app is starting: hand over the port (never while something runs)
-            busy = any(j["status"] == "running" for j in JOBS.values()) or any(x.status != "stopped" for x in live.HUNTS.values())
+            busy = any(j["status"] == "running" for j in JOBS.values())
             if busy:
                 return {"ok": False, "busy": True}
             threading.Timer(0.3, lambda: SERVER and SERVER.shutdown()).start()
