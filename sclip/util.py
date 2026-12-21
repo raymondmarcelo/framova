@@ -61,6 +61,11 @@ class Lowered:
     def enter(self):
         """Call on each thread doing this job's work."""
         LOW.job = self
+        if sys.platform == "darwin":
+            with self.lock:
+                if self.low:   # this thread to the background (efficiency cores); tick() lifts it after boost()
+                    _darwin_bg_thread(True)
+            return
         if sys.platform != "win32":
             return
         import ctypes
@@ -75,8 +80,16 @@ class Lowered:
         with self.lock:
             if self.low:
                 self.procs.append(p)
+                if sys.platform == "darwin":
+                    _darwin_bg_proc(p, True)
                 return
         _normal_priority(p)
+
+    def tick(self):
+        """Call often on this job's threads: on the Mac a thread can only lift itself, so after boost() each one
+        leaves the background here (Windows lifts them all at once in boost)."""
+        if not self.low and getattr(LOW, "bg", False):
+            _darwin_bg_thread(False)
 
     def boost(self):
         with self.lock:
@@ -84,6 +97,10 @@ class Lowered:
                 return
             self.low = False
             threads, procs = list(self.threads), list(self.procs)
+        if sys.platform == "darwin":
+            for p in procs:
+                _normal_priority(p)
+            return
         if sys.platform != "win32":
             return
         import ctypes
@@ -102,7 +119,30 @@ class Lowered:
             _normal_priority(p)
 
 
+def _darwin_bg_thread(on):
+    """macOS background state of the CALLING thread (PRIO_DARWIN_THREAD): efficiency cores, lowest priority."""
+    import os
+    try:
+        os.setpriority(3, 0, 0x1000 if on else 0)   # PRIO_DARWIN_THREAD, who 0 = this thread, PRIO_DARWIN_BG
+        LOW.bg = on
+    except OSError:
+        pass
+
+
+def _darwin_bg_proc(p, on):
+    """macOS background state of a program (PRIO_DARWIN_PROCESS); the same user may set and clear it."""
+    import os
+    if p.poll() is not None:
+        return
+    try:
+        os.setpriority(4, p.pid, 0x1000 if on else 0)
+    except OSError:
+        pass
+
+
 def _normal_priority(p):
+    if sys.platform == "darwin":
+        return _darwin_bg_proc(p, False)
     if sys.platform != "win32" or p.poll() is not None:
         return
     import ctypes

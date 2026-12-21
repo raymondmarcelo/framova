@@ -299,6 +299,8 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .lp-opt.on svg { stroke: var(--accent); }
 .lp-flip { height: 38px; border-radius: 10px; box-shadow: rgb(35,37,42) 0 0 0 1px inset; }
 .lp-flip.on svg { stroke: var(--accent); }
+.lp-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: rgba(255,255,255,.35) 0 0 0 1px inset; }
+.line-paint { position: absolute; left: 0; right: 0; pointer-events: none; }
 .ed-prev .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; width: 100%; }
 .ed-prev video { max-height: 100%; max-width: 100%; aspect-ratio: 9/16; background: #000; border-radius: 8px; box-shadow: rgb(35,37,42) 0 0 0 1px inset; }
 .ed-panel { overflow: auto; padding: 0 0 40px; border-right: var(--hair); }
@@ -413,7 +415,7 @@ table.plain td { padding: 8px 4px; border-bottom: var(--hair); }
   font-size: 11px; font-weight: 500; -webkit-text-stroke: 0; color: rgba(255,255,255,.85); background: rgba(0,0,0,.35); }
 /* the pack's text presets, live (presetTexts): picture x (1 - alpha), then the premultiplied colour ADDED (pack.paste) */
 .preset-texts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.preset-texts > div { position: absolute; background-repeat: no-repeat; pointer-events: none; }
+.preset-texts > canvas { position: absolute; pointer-events: none; }
 .preset-texts > .preset-color { mix-blend-mode: plus-lighter; }
 .row.wrap { flex-wrap: wrap; gap: 6px; }
 .insp .seg { flex-wrap: wrap; }
@@ -436,7 +438,6 @@ table.plain td { padding: 8px 4px; border-bottom: var(--hair); }
 .spoken-lane .spoken-block { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; color: #e6f5ee; }
 .spoken-lane .hidden-word { font-style: italic; color: #9a9ea3; }
 .spoken-lane .spoken-block.sel { outline: 2px solid var(--accent, #fff); outline-offset: -1px; z-index: 2; }
-.spoken-lane .added { background: #3a3f12; border: 1px solid #6d7520; }
 .caption-word-list { display: flex; flex-wrap: wrap; align-items: start; gap: 4px; margin: 14px 0; }
 .caption-word-list .pill { height: auto; padding: 4px 7px; }
 .caption-word-list .muted-word { border-style: dashed; }
@@ -722,7 +723,6 @@ table.plain td { padding: 8px 4px; border-bottom: var(--hair); }
 .lane .blk:hover { filter: brightness(1.15); }
 .spoken-lane .spoken-block { background: #a24d36; border: 0; border-right: 1px solid var(--cc-bg); padding: 0 5px; color: #fff; }
 .spoken-lane .hidden-word { background: #2b2b2b; border: 1px dashed #6a6a6a; color: #9a9a9a; text-shadow: none; }
-.spoken-lane .added { background: #b3762a; border: 0; }
 .lane .hookblk { background: #a24d36; }
 .lane .pblk.on-text { background: #b3762a; }
 .lane .pblk.on-fx { background: #6c41a6; }

@@ -848,6 +848,8 @@ def apply_word_fixes(words, fixes):
             w["moved"] = True
         if isinstance(f.get("color"), str):   # your word accent from the Text panel ("" = no accent)
             w["color"] = f["color"]
+        if isinstance(f.get("colors"), dict):   # one per typed word when you retyped it as several (split below)
+            w["colors"] = {int(k): v for k, v in f["colors"].items() if str(k).isdigit() and isinstance(v, str)}
         if "w" in f:
             w["original"] = w["w"]
             w["w"] = f["w"]
@@ -863,9 +865,14 @@ def split_caption_words(words):
             out.append(dict(w, w="…", show=False))
             continue
         span = (w["e"] - w["s"]) / len(parts)
+        cols = w.get("colors") or {}
         for k, t in enumerate(parts):
             # cont: more of the same typed text follows - a "!" inside what you typed doesn't end the caption
-            out.append(dict(w, w=t, s=round(w["s"] + k * span, 3), e=round(w["s"] + (k + 1) * span, 3), cont=k < len(parts) - 1))
+            d = dict(w, w=t, s=round(w["s"] + k * span, 3), e=round(w["s"] + (k + 1) * span, 3), cont=k < len(parts) - 1)
+            d.pop("colors", None)
+            if isinstance(cols.get(k), str):   # your accent for this typed word only
+                d["color"] = cols[k]
+            out.append(d)
     return out
 
 
@@ -949,6 +956,8 @@ def _stage(gen, depth=3):
             job.enter()
         try:
             for item in gen:
+                if job is not None:
+                    job.tick()   # boosted (Export took it over): the Mac lifts this thread here
                 if not put((0, item)):
                     return
             put((1, None))
@@ -972,6 +981,13 @@ def _stage(gen, depth=3):
         th.join(timeout=30)
 
 
+def _ticked(job, fn, *args):
+    """fn on a worker of a background job: lifted first if Export took the job over (Lowered.tick)."""
+    if job is not None:
+        job.tick()
+    return fn(*args)
+
+
 def _ordered_map(fn, items, workers):
     """fn over items on `workers` threads, results in order, at most 2 x workers frames in memory."""
     from concurrent.futures import ThreadPoolExecutor
@@ -985,7 +1001,7 @@ def _ordered_map(fn, items, workers):
     with ThreadPoolExecutor(max_workers=workers, initializer=init) as pool:
         pending = deque()
         for item in items:
-            pending.append(pool.submit(fn, item))
+            pending.append(pool.submit(_ticked, job, fn, item))
             if len(pending) >= 2 * workers:
                 yield pending.popleft().result()
         while pending:
@@ -1002,6 +1018,8 @@ def _read_ahead(stream, size, depth=8):
         if job is not None:
             job.enter()
         while not stop.is_set():
+            if job is not None:
+                job.tick()
             try:
                 raw = stream.read(size)
             except (ValueError, OSError):
@@ -1044,6 +1062,8 @@ class _FrameOut:
             item = self.q.get()
             if item is None:
                 return
+            if self.job is not None:
+                self.job.tick()
             if self.err is not None:
                 continue
             canvas, clean = item
@@ -1573,7 +1593,8 @@ def render(short, out_dir, work_dir=None, prep_only=False):
         cs0, ce = to_out(cue["s"]), to_out(cue["e"])
         if ce > max(0, cs0) and cs0 < out_dur and cue["e"] > start:
             cols = cue_colors(cue_accent(cue, ai_cols, short.get("words_src")), cue.get("accent_you"), len(cue["w"].split()), pl, style_id, cs)
-            manual.append((cs0, ce, cue["w"], cue.get("style") or {}, {str(k): c for k, c in cols.items()}))
+            manual.append((cs0, ce, cue["w"], cue.get("style") or {}, {str(k): c for k, c in cols.items()},
+                           cue_word_at(cue, short.get("words_src"))))
     forced = [(w["s"], w["e"], w["w"]) for w in words if w["forced"]]
     non_text_overlays = [e for e in mels if e["type"] != "text"]
     # the pack's text presets stay OUT of the editor's caption-preview picture: the editor draws them live from the
@@ -1586,7 +1607,7 @@ def render(short, out_dir, work_dir=None, prep_only=False):
     hook_until = 4.0 if hk.get("mode") == "intro" else 1e9
     wm_img = captions.draw_watermark(watermark, look, W)
     wm_layer = captions.to_bgra(wm_img) if wm_img else None
-    div = st.get("divider")
+    div = divider(st, short)
 
     def word_colors(pw):
         colors = {}
@@ -2026,8 +2047,8 @@ def render(short, out_dir, work_dir=None, prep_only=False):
             beat = next((b for b in beats if b[0] <= t < b[1]), None)
             covered = beat or (cap_stop is not None and t >= cap_stop) or any(
                 e["t0"] <= t < e["t0"] + e["dur"] for e in texts) or any(a0 <= t < a1 for a0, a1 in cards)
-            hit = next(((txt, sty, acc, a0, a1) for a0, a1, txt, sty, acc in reversed(manual) if a0 <= t < a1), None)
-            explicit, cue_style, cue_acc, cue_a, cue_b = hit if hit else (None, {}, {}, 0, 0)
+            hit = next(((txt, sty, acc, a0, a1, wat) for a0, a1, txt, sty, acc, wat in reversed(manual) if a0 <= t < a1), None)
+            explicit, cue_style, cue_acc, cue_a, cue_b, cue_at = hit if hit else (None, {}, {}, 0, 0, None)
             # a block without your Text-panel look is a normal caption: it builds word by word with Claude's colours
             plain_cue = bool(hit) and not any(k in cue_style for k in ("font", "size", "color", "spacing", "line", "bold", "italic", "underline", "case", "align")) and not legacy
             if covered and explicit is None:
@@ -2040,11 +2061,12 @@ def render(short, out_dir, work_dir=None, prep_only=False):
                     if beat:
                         draw_beat(clean, beat, t, cap_y)
                 if plain_cue or (hit and not legacy and cs.get("anim") == "build"):
-                    ck = ("cue-words", explicit, cue_a, cue_b, json.dumps(cue_style, sort_keys=True), json.dumps(cue_acc, sort_keys=True))
-                    if ck not in page_cache:   # its words spread over the block's time; colours by position
+                    ck = ("cue-words", explicit, cue_a, cue_b, json.dumps(cue_style, sort_keys=True), json.dumps(cue_acc, sort_keys=True), json.dumps(cue_at))
+                    if ck not in page_cache:   # its words where he says them (cue_word_at), else spread; colours by position
                         toks = explicit.split()
-                        step = (cue_b - cue_a) / max(1, len(toks))
-                        page_cache[ck] = [{"t": captions.clean_word(tk) or tk, "w": tk, "s": cue_a + k * step, "e": cue_a + (k + 1) * step,
+                        step, span = (cue_b - cue_a) / max(1, len(toks)), cue_b - cue_a
+                        wat = cue_at if cue_at and len(cue_at) == len(toks) else [[k / len(toks), (k + 1) / len(toks)] for k in range(len(toks))]
+                        page_cache[ck] = [{"t": captions.clean_word(tk) or tk, "w": tk, "s": cue_a + wat[k][0] * span, "e": cue_a + wat[k][1] * span,
                                            "color": cue_acc.get(str(k)),   # already resolved (cue_colors)
                                            "emph": False} for k, tk in enumerate(toks)]
                     pw_cue = page_cache[ck]
@@ -2129,6 +2151,8 @@ def render(short, out_dir, work_dir=None, prep_only=False):
             for n, t, canvas, mode, seam_now, cap_full, layers in _stage(graded()):
                 if getattr(RUN, "abort", None) is not None and RUN.abort.is_set():
                     raise Stopped("background export replaced")   # you changed the draft again
+                if job is not None:
+                    job.tick()
                 if n % 30 == 0 and getattr(RUN, "progress", None):
                     RUN.progress(n / max(1.0, out_dur * fps))
                 # placement is decided on the clean picture, before flashes / blurs, and never changes after
@@ -2143,7 +2167,7 @@ def render(short, out_dir, work_dir=None, prep_only=False):
                     for g in mels:   # the big see-through heart follows its small heart
                         if g.get("ghost_of") is e:
                             g["pos"] = list(e["pos"])
-                flight.append(pool.submit(compose, n, t, canvas, mode, seam_now, cap_full, layers))
+                flight.append(pool.submit(_ticked, job, compose, n, t, canvas, mode, seam_now, cap_full, layers))
                 if len(flight) >= 2 * FRAME_WORKERS:
                     emit(flight.popleft())
             while flight:
@@ -2318,6 +2342,61 @@ def render(short, out_dir, work_dir=None, prep_only=False):
 PREVIEW_TEXT = {"clean": ["turbulence"], "punch": ["WAIT"], "hype": ["RONALDO"], "glow": ["OH", "MY", "GOSH"],
                 "classic": ["WHEN", "I", "JUMP", "ON", "THIS", "BLOCK"], "wholesome": ["LET'S", "PLAY", "FOOTBALL"],
                 "deagzzz": ["I", "WANT", "TO", "ACCEPT"]}
+
+
+def divider(st, short):
+    """The line between the facecam and the gameplay: the style's, in the clip's own colour if you picked one
+    (clip field `line_color`, editor: Line next to Cam on top)."""
+    div = st.get("divider")
+    lc = str(short.get("line_color") or "").lstrip("#")
+    return {**div, "color": lc.upper()} if div and len(lc) == 6 else div
+
+
+def cue_word_at(cue, src_words=None):
+    """Where each word of a caption block falls in it: [from, to] as shares (0-1) of the block, so its words follow
+    his voice when you move or stretch the block (user: one kind of caption, not "red" lines and "orange" blocks whose
+    words were spread evenly). The block's own `at` (kept from the line it was made from); else worked out from the
+    transcript words it was made from (they are marked `moved`; blocks made before `at` existed); else None = spread
+    evenly (a caption you typed yourself, with no voice under it)."""
+    words = str(cue.get("w") or "").split()
+    n = len(words)
+    at = cue.get("at")
+    if isinstance(at, list) and len(at) == n and all(isinstance(x, (list, tuple)) and len(x) == 2 for x in at):
+        return [[float(x[0]), float(x[1])] for x in at]
+    if not n or not src_words:
+        return None
+    norm = lambda t: re.sub(r"[^a-z0-9']", "", str(t).lower())
+    runs, run = [], []   # words that left the automatic captions for a block, in order
+    for w in src_words:
+        if w.get("moved"):
+            if run and float(w["s"]) - float(run[-1]["e"]) > 1.0:
+                runs.append(run)
+                run = []
+            run.append(w)
+        elif run:
+            runs.append(run)
+            run = []
+    if run:
+        runs.append(run)
+    want, best = [norm(t) for t in words], None
+    for r in runs:
+        parts = []   # (token, s, e): a word typed as several shares its time
+        for w in r:
+            ts = str(w.get("original") or w.get("w") or "").split()
+            step = (float(w["e"]) - float(w["s"])) / max(1, len(ts))
+            parts += [(t, float(w["s"]) + k * step, float(w["s"]) + (k + 1) * step) for k, t in enumerate(ts)]
+        for i in range(0, max(0, len(parts) - n) + 1):
+            win = parts[i:i + n]
+            if len(win) < n:
+                break
+            score = sum(norm(t) == x for (t, _, _), x in zip(win, want)) / n
+            if score >= 0.5 and (best is None or score > best[0]):
+                best = (score, win)
+    if best is None:
+        return None
+    win = best[1]
+    a0, span = win[0][1], max(1e-3, win[-1][2] - win[0][1])
+    return [[round((s0 - a0) / span, 3), round((e0 - a0) / span, 3)] for _, s0, e0 in win]
 
 
 def cue_accent(cue, marks, src_words=None):

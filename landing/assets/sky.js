@@ -64,6 +64,8 @@
     let s = (seed * 2654435761) >>> 0 || 1;
     return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
   }
+  // The window is in the background (another app or tab in front): both skies stop drawing until it is back.
+  const asleep = () => document.hidden || !document.hasFocus();
   const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = src; });
 
   // Recolour a sprite (and blend toward the sky for distance) at native size.
@@ -181,9 +183,7 @@
       for (let li = 0; li < LAYERS.length; li++) {
         for (const c of clouds) {
           if (c.li !== li) continue;
-          // Raise only the edges of the bank. Recompute as it drifts so the center stays clear.
-          const edge = Math.min(1, Math.abs((c.x + c.w / 2) / W - 0.5) * 2);
-          const x = Math.round(c.x), y = Math.round(c.y - edge * edge * Math.min(H * 0.25, 220));
+          const [x, y] = spot(c);
           if (c.flip) {
             ctx.save(); ctx.translate(x + c.w, y); ctx.scale(-1, 1);
             ctx.drawImage(c.img, 0, 0, c.w, c.h); ctx.restore();
@@ -198,6 +198,12 @@
       }
     }
 
+    // Where a cloud lands on whole CSS pixels. Raise only the edges of the bank; recomputed as it drifts so the
+    // center stays clear.
+    function spot(c) {
+      const edge = Math.min(1, Math.abs((c.x + c.w / 2) / W - 0.5) * 2);
+      return [Math.round(c.x), Math.round(c.y - edge * edge * Math.min(H * 0.25, 220))];
+    }
     function step(dt) {
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i];
@@ -217,9 +223,11 @@
     function loop(now) {
       if (destroyed || paused) { raf = 0; return; }
       raf = requestAnimationFrame(loop);
-      if (document.hidden) { last = now; return; }
-      if (last && now - last < 1000 / 30) return;
-      const dt = Math.min(0.1, (now - (last || now)) / 1000);
+      if (asleep()) { last = now; return; }   // window in the background: the sky holds still
+      // 10 frames a second: the clouds drift 1-3 px a second and land on whole pixels, so each still steps one
+      // pixel at a time - 30 a second repainted the whole sky (and the frosted cards' blur over it) for nothing.
+      if (last && now - last < 1000 / 10 - 4) return;
+      const dt = Math.min(0.15, (now - (last || now)) / 1000);
       last = now;
       step(dt);
       draw();
@@ -347,10 +355,14 @@
       gctx.setTransform(dpr * glowScale, 0, 0, dpr * glowScale, 0, 0);
       build(Math.ceil(H / cellH) + 1); paintBase(); draw(performance.now()); blurPass();
     }
+    // 15 frames a second is plenty for the slow sweep and the churn; 30 while the mouse light is moving.
+    let lastMove = 0;
     function loop(now) {
       if (destroyed || paused) { raf = 0; return; }
       raf = requestAnimationFrame(loop);
-      if (document.hidden || now - lastFrame < 1000 / 30) return;
+      if (asleep()) return;
+      const fps = mouse.on && now - lastMove < 600 ? 30 : 15;
+      if (now - lastFrame < 1000 / fps - 4) return;
       lastFrame = now; frame++;
       if (now - lastChurn > 297) { lastChurn = now; churn(); }
       draw(now);
@@ -359,7 +371,8 @@
     const onMove = (e) => {
       if (e.pointerType !== 'mouse' || paused) return;
       const b = master.getBoundingClientRect();
-      mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top; mouse.on = mouse.x >= 0 && mouse.y >= 0 && mouse.x <= b.width && mouse.y <= b.height;
+      lastMove = performance.now();
+      mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top; mouse.on =mouse.x >= 0 && mouse.y >= 0 && mouse.x <= b.width && mouse.y <= b.height;
     };
     global.addEventListener('pointermove', onMove);
     document.addEventListener('pointerleave', () => { mouse.on = false; });

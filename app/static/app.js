@@ -66,6 +66,8 @@ const ICONS = {
   finder: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 4c-1.5 3-1.5 9 0 16M8 9v1M16 9v1M8 15c2.5 1.5 5.5 1.5 8 0"/>',
   upload: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  magnet: '<path d="M5 4h4v8a3 3 0 0 0 6 0V4h4v8a7 7 0 0 1-14 0z"/><path d="M5 8h4M15 8h4"/>',
+  magnetOff: '<path d="M5 4h4v8a3 3 0 0 0 6 0V4h4v8a7 7 0 0 1-14 0z"/><path d="M5 8h4M15 8h4"/><path d="M3 3l18 18"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
   split: '<path d="M12 3v18"/><path d="M8.5 6.5H5v11h3.5M15.5 6.5H19v11h-3.5"/>',
   cursor: '<path d="M6 4l12 7-5.5 1.5L10 18z"/>',
@@ -1287,9 +1289,20 @@ function patchWord(w, update) {
 }
 // ---- word accents (the coloured words in a caption): shown and picked right in the Text panel's text
 // your pick for a word: "RRGGBB", "" = you took the accent off, undefined = none (Claude's mark, if any, decides)
-function ownAccent(w) {
-  const f = E.changes.words_fix?.[w.i];
+// k = which typed word of it (a word you retyped as "please SPEED" is two): each has its own pick (`colors`)
+function ownAccent(w, k = 0) {
+  const f = E.changes.words_fix?.[w.i], one = (f?.colors ?? w.colors)?.[k];
+  if (typeof one === "string") return one;
   return typeof f?.color === "string" ? f.color : typeof w.color === "string" ? w.color : undefined;
+}
+// colour typed words of a line: a word that reads as several gets a colour per part, never all of them at once
+function setTokenAccents(toks, color) {
+  remember();
+  for (const { w, j, n } of toks) {
+    if (n <= 1) { patchWord(w, { color }); continue; }
+    const f = E.changes.words_fix?.[w.i];
+    patchWord(w, { colors: { ...(f?.colors ?? w.colors ?? {}), [j]: color } });
+  }
 }
 // the colour Claude's mark is drawn in: the wholesome style uses their own highlight until the plan is edited
 function claudeAccent(c) {
@@ -1297,15 +1310,15 @@ function claudeAccent(c) {
   if (!c || E.sh.plan?.edited || E.changes.plan || style !== "wholesome") return c || null;
   return E.sh.highlight_color || E.source?.caption?.emph || c;
 }
-function lineTokens(line) { return line.flatMap(w => captionText(w).split(/\s+/).filter(Boolean).map(t => ({ w, t }))); }
+function lineTokens(line) { return line.flatMap(w => { const ts = captionText(w).split(/\s+/).filter(Boolean); return ts.map((t, j) => ({ w, t, j, n: ts.length })); }); }
 function lineOwnAccents(line) {   // your picks by word position, for when a line becomes its own caption block
   const out = {};
-  lineTokens(line).forEach(({ w }, k) => { const own = ownAccent(w); if (own !== undefined) out[k] = own; });
+  lineTokens(line).forEach(({ w, j }, k) => { const own = ownAccent(w, j); if (own !== undefined) out[k] = own; });
   return out;
 }
 function lineTokenColors(line) {   // one colour (or null) per word of the line's text
   const acc = lineAccents(line);
-  return lineTokens(line).map(({ w }) => { const own = ownAccent(w); return own !== undefined ? own || null : claudeAccent(acc[line.indexOf(w)]); });
+  return lineTokens(line).map(({ w, j }) => { const own = ownAccent(w, j); return own !== undefined ? own || null : claudeAccent(acc[line.indexOf(w)]); });
 }
 function cueTokenColors(c) {
   return c.w.split(/\s+/).filter(Boolean).map((_, k) => { const own = c.accent_you?.[k];
@@ -1385,13 +1398,29 @@ function setLineText(ws, text, show = true, restore = true) {
   });
 }
 function captionCues() { return E.changes.caption_cues ?? E.cues; }
+// ONE kind of caption (user asked): a line that becomes a block keeps where each of its words is said, as shares of
+// the block [from, to] (`at`; render.cue_word_at), so moving / stretching the block moves / stretches the words with
+// it - they no longer spread evenly. Same tokens as the block's text, or null.
+function lineAt(ws, text) {
+  const parts = ws.flatMap(w => { const ts = (captionText(w) || w.original || w.w || "").split(/\s+/).filter(Boolean);
+    const a = toOut(w.s), st = (toOut(w.e) - a)/Math.max(1, ts.length); return ts.map((_, k) => [a + k*st, a + (k + 1)*st]); });
+  if (!parts.length || parts.length !== String(text).split(/\s+/).filter(Boolean).length) return null;
+  const A = parts[0][0], L = Math.max(.001, parts.at(-1)[1] - A);
+  return parts.map(([x, y]) => [+clamp((x - A)/L, 0, 1).toFixed(3), +clamp((y - A)/L, 0, 1).toFixed(3)]);
+}
+// the starts of a block's words in output time (where he says them, else spread evenly)
+function cueStarts(c) {
+  const n = String(c.text ?? c.w).trim().split(/\s+/).length, a = c.start ?? toOut(c.s), b = c.end ?? toOut(c.e);
+  return Array.from({length: n}, (_, i) => a + (c.at?.length === n ? c.at[i][0] : i/n)*(b - a));
+}
 // CapCut-style timing: a line you re-time becomes its own caption block (text + start/end); its words leave the
 // automatic captions (audio kept). Times here are in the clip's output clock (what the timeline shows).
 function retimeLine(ws, text, a, b) {
   remember();
-  const acc = lineAccents(ws), mine = lineOwnAccents(ws);
+  const acc = lineAccents(ws), mine = lineOwnAccents(ws), at = lineAt(ws, text);   // read before the words are emptied
   ws.forEach(w => patchWord(w, { w: "", show: false, moved: true }));
   const cue0 = { s: fromOut(Math.max(0, a)), e: fromOut(Math.min(editDuration(), b)), w: text };
+  if (at) cue0.at = at;
   if (Object.keys(acc).length) cue0.accent = acc;
   if (Object.keys(mine).length) cue0.accent_you = mine;
   const next = [...captionCues(), cue0];
@@ -1413,6 +1442,7 @@ function capDrag(ev, el, a, b, dur, onTime, onClick) {
   const lane = el.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect(), x0 = ev.clientX;
   const mode = x0 - r.left < 7 ? "a" : r.right - x0 < 7 ? "b" : "move";
   let na = a, nb = b, moved = false;
+  const laneEl = el.parentElement, targets = dragTargets(el, dur), thr = SNAP_PX * dur / Math.max(1, lane.width), room = laneRoom(el, dur, a, b);
   el.setPointerCapture(ev.pointerId);
   el.onpointermove = e => {
     const dt = (e.clientX - x0) / lane.width * dur;
@@ -1421,10 +1451,14 @@ function capDrag(ev, el, a, b, dur, onTime, onClick) {
     if (mode === "a") na = Math.min(b - 0.1, Math.max(0, a + dt));
     else if (mode === "b") nb = Math.max(a + 0.1, Math.min(dur, b + dt));
     else { const len = b - a; na = Math.max(0, Math.min(dur - len, a + dt)); nb = na + len; }
+    let at; [na, nb, at] = snapSpan(mode, na, nb, targets, thr, 0, dur);
+    const kept = keepRoom(mode, na, nb, room, .1);
+    if (kept) [na, nb] = kept; else [na, nb] = [a, b];
+    showSnap(laneEl, at != null && (Math.abs(na - at) < 1e-3 || Math.abs(nb - at) < 1e-3) ? at : null, dur);
     el.style.left = (100 * na / dur) + "%"; el.style.width = (100 * (nb - na) / dur) + "%";
     el.title = `${na.toFixed(2)} s → ${nb.toFixed(2)} s`;
   };
-  el.onpointerup = () => { el.onpointermove = el.onpointerup = null; moved ? onTime(na, nb) : onClick(); };
+  el.onpointerup = () => { el.onpointermove = el.onpointerup = null; showSnap(laneEl, null); moved ? onTime(na, nb) : onClick(); };
 }
 // copy / cut / attributes for text blocks (captions and the AI edit's animated text); kept across clips
 const CLIP = { item: null, attrs: null };
@@ -1535,28 +1569,43 @@ function textMenu(e, t, extra = []) {   // right-click on a text block
 }
 function captionLane(dur) {
   // words grouped into short lines (one block per line, readable), shown and hidden lines apart
-  const groups = []; let g = null;
+  // a word off the captions (deleted in the text box, said by a preset...) is left out WITHOUT breaking its line: the
+  // line stays one block (deleting "speed" from "please speed i need
+  // this" left a "pl" block and an "i need this" block)
+  // ...but a word that became one of your caption blocks (moved), and any of your blocks, END the line there: a line
+  // never runs under your own caption (one line had stretched from 2 s to 16 s under them)
+  const cueSpans = captionCues().map(c => [toOut(c.s), toOut(c.e)]);
+  const groups = []; let g = null, heard = -1;
   for (const w of E.words) {
     const a = Math.max(0, toOut(w.s)), b = Math.min(dur, toOut(w.e)); if (b <= a) continue;
     const st = captionStatus(w), txt = captionText(w) || w.original || w.w;
-    if (g && !E.lineStarts?.has(w.i) && g.off === !!st && a - g.b < 0.45 && g.ws.length < 6) { g.ws.push(w); g.txt.push(txt); g.b = Math.max(g.b, b); if (st && !g.why.includes(st)) g.why.push(st); }
-    else { g = { off: !!st, a, b, ws: [w], txt: [txt], why: st ? [st] : [] }; groups.push(g); }
+    if (st) { if (isMoved(w)) { g = null; heard = -1; } else heard = Math.max(heard, b); continue; }
+    const crossesCue = g && cueSpans.some(([x, y]) => x < b && y > g.b);
+    if (g && !crossesCue && !E.lineStarts?.has(w.i) && a - Math.max(g.b, heard) < 0.45 && g.ws.length < 6) { g.ws.push(w); g.txt.push(txt); g.b = Math.max(g.b, b); }
+    else { g = { off: false, a, b, ws: [w], txt: [txt], why: [] }; groups.push(g); }
+    heard = b;
   }
   E.lineStarts ??= new Set(groups.map(group => group.ws[0].i));
   // no two blocks on top of each other (the rough game-voice timings can overlap): each starts where the last ended
   let last = 0;
   for (const g of groups) { g.a = Math.max(g.a, last); g.b = Math.max(g.b, g.a + 0.15); last = g.b; }
+  for (const g of groups) for (const [x, y] of cueSpans) {   // a line drawn beside your caption, never under it
+    if (!(g.a < y && x < g.b)) continue;
+    if (x > g.a) g.b = Math.max(g.a + .05, x); else g.a = Math.min(g.b - .05, y);
+  }
   const blk = (cls, a, b, label, title, onclick, on, onTime) => { const el = h("button", { class: "blk spoken-block" + cls + (on ? " sel" : ""), title: title + " · drag the edges to change the timing",
     style: `left:${100 * a / dur}%;width:${100 * (b - a) / dur}%`, onclick: e => { e.stopPropagation(); if (e.detail === 0) onclick(); } }, label);
     el.addEventListener("pointerdown", e => capDrag(e, el, a, b, dur, onTime, onclick));
     el.addEventListener("contextmenu", e => { onclick(); textMenu(e, textTarget()); }); return el; };
   return h("div", { class: "lane spoken-lane", "aria-label": "Captions" },
-    groups.filter(g => !g.ws.every(isMoved)).map(g => blk(g.off ? " hidden-word" : "", g.a, g.b, g.txt.join(" "),
+    // words off the captions (you deleted them, a preset already says them, noise...) are not drawn at all (user:
+    // "what are these hidden texts when we could just delete the text"); Ctrl Z brings a deleted one back
+    groups.filter(g => !g.off && !g.ws.every(isMoved)).map(g => blk("", g.a, g.b, g.txt.join(" "),
       g.txt.join(" ") + (g.off ? " · not shown: " + g.why.join(", ") + " · click to edit" : " · click to edit"),
       () => chooseLine(g.ws.map(w => w.i), g.a), E.captionSel?.kind === "line" && E.captionSel.ids[0] === g.ws[0].i,
       (na, nb) => retimeLine(g.ws.filter(w => !captionStatus(w) || g.off), g.txt.join(" "), na, nb))),
     captionCues().map((c, i) => { const a = Math.max(0, toOut(c.s)), b = Math.min(dur, toOut(c.e));
-      return b > a ? blk(" added", a, b, c.w, c.w + " · your caption", () => chooseCaption("cue", i, a), E.captionSel?.kind === "cue" && E.captionSel.index === i,
+      return b > a ? blk("", a, b, c.w, c.w + " · click to edit", () => chooseCaption("cue", i, a), E.captionSel?.kind === "cue" && E.captionSel.index === i,
         (na, nb) => retimeCue(i, na, nb)) : null; }));
 }
 // how many words each caption shows at once (the clip's pace): in the Captions panel's Text section
@@ -1586,17 +1635,23 @@ function textPanel(cfg) {
   ta.addEventListener("input", () => { closeAccentPop(); cfg.onText(ta.value.replace(/\s+/g, " ").trim(), !typed); typed = true; paint(); });
   ta.addEventListener("blur", () => { typed = false; });
   ta.addEventListener("scroll", () => { hl.scrollTop = ta.scrollTop; });
+  // click a word = that word; highlight some text = exactly the words the highlight touches
   ta.addEventListener("click", () => {
-    if (!cfg.accents || ta.selectionStart !== ta.selectionEnd) return closeAccentPop();
-    const pos = ta.selectionStart; let at = 0, n = 0, hit = -1;
+    if (!cfg.accents) return closeAccentPop();
+    const a = ta.selectionStart, b = ta.selectionEnd, hits = []; let at = 0, n = 0;
     for (const part of ta.value.split(/(\s+)/)) {
       if (!part) continue;
-      if (!/^\s+$/.test(part)) { if (pos >= at && pos <= at + part.length) { hit = n; break; } n++; }
+      if (!/^\s+$/.test(part)) {
+        if (a === b ? a >= at && a <= at + part.length : at < b && a < at + part.length) hits.push(n);
+        n++;
+      }
       at += part.length;
+      if (a === b && hits.length) break;
     }
-    const span = hl.querySelectorAll("span")[hit], cols = cfg.accents();
-    if (hit < 0 || !span || hit >= cols.length) return closeAccentPop();
-    accentPop(span, span.textContent, cols[hit], c => cfg.onAccent(hit, c));
+    const spans = hl.querySelectorAll("span"), cols = cfg.accents(), ks = hits.filter(k => spans[k] && k < cols.length);
+    if (!ks.length) return closeAccentPop();
+    const label = ks.map(k => spans[k].textContent).join(" "), cur = ks.every(k => cols[k] === cols[ks[0]]) ? cols[ks[0]] : null;
+    accentPop(spans[ks[0]], label, cur, c => cfg.onAccent(ks, c));
   });
   paint();
   // look
@@ -1646,7 +1701,8 @@ function lineAccents(line) {
 }
 function lineToCue(line, text) {   // a transcript line becomes its own caption block (first time timing/look changes)
   const a = Math.max(0, toOut(line[0].s)), b = Math.min(editDuration(), toOut(line[line.length - 1].e));
-  const acc = lineAccents(line), mine = lineOwnAccents(line), cue = { s: fromOut(a), e: fromOut(b), w: text };
+  const acc = lineAccents(line), mine = lineOwnAccents(line), cue = { s: fromOut(a), e: fromOut(b), w: text }, at = lineAt(line, text);
+  if (at) cue.at = at;
   line.forEach(w => patchWord(w, { w: "", show: false, moved: true }));
   if (Object.keys(acc).length) cue.accent = acc;
   if (Object.keys(mine).length) cue.accent_you = mine;
@@ -1657,7 +1713,7 @@ function lineToCue(line, text) {   // a transcript line becomes its own caption 
 function cuePanel(index) {
   const c = captionCues()[index];
   const upd = (fn) => { const next = [...captionCues()]; next[index] = fn({ ...next[index] }); E.changes.caption_cues = next; };
-  return textPanel({ text: c.w, a: Math.max(0, toOut(c.s)), b: Math.min(editDuration(), toOut(c.e)), style: c.style, title: "Your caption",
+  return textPanel({ text: c.w, a: Math.max(0, toOut(c.s)), b: Math.min(editDuration(), toOut(c.e)), style: c.style, title: "Caption",
     onText: (t, first) => { if (!t) return; if (first) remember(); upd(x => {
       const before = c.w.split(/\s+/), parts = alignLine(before, t);
       const remap = m => {   // coloured words follow their word when you retype the text
@@ -1670,10 +1726,15 @@ function cuePanel(index) {
         });
         return out;
       };
-      return {...x, w: t, ...(c.accent ? {accent: remap(c.accent)} : {}), ...(c.accent_you ? {accent_you: remap(c.accent_you)} : {})};
+      // each old word's time goes to what you typed in its place (several share it); words you add next to it too
+      const at = c.at?.length === before.length ? parts.flatMap((part, i) => { const ts = part.split(/\s+/).filter(Boolean), [x, y] = c.at[i];
+        return ts.map((_, k) => [+(x + (y - x)*k/ts.length).toFixed(3), +(x + (y - x)*(k + 1)/ts.length).toFixed(3)]); }) : null;
+      const y = {...x, w: t, ...(c.accent ? {accent: remap(c.accent)} : {}), ...(c.accent_you ? {accent_you: remap(c.accent_you)} : {})};
+      if (at && at.length === t.split(/\s+/).filter(Boolean).length) y.at = at; else delete y.at;
+      return y;
     }); editorRefresh(true); },
     accents: () => cueTokenColors(captionCues()[index]),
-    onAccent: (k, color) => { remember(); upd(x => ({ ...x, accent_you: { ...(x.accent_you || {}), [k]: color } })); editorRefresh(); },
+    onAccent: (ks, color) => { remember(); upd(x => ({ ...x, accent_you: { ...(x.accent_you || {}), ...Object.fromEntries(ks.map(k => [k, color])) } })); editorRefresh(); },
     onStyle: st => { remember(); upd(x => { const y = { ...x }; if (Object.keys(st).length) y.style = st; else delete y.style; return y; }); editorRefresh(); },
     onRemove: () => { remember(); E.changes.caption_cues = captionCues().filter((_, i) => i !== index); E.captionSel = null; editorRefresh(); }, removeLabel: "Delete caption" });
 }
@@ -1687,10 +1748,10 @@ function captionControls() {
   if (line && line.length && !line.every(w => captionStatus(w))) {   // a shown line: the Text panel
     const txt = line.map(w => captionText(w)).filter(Boolean).join(" ") || line.map(w => w.original || w.w).join(" ");
     const a = Math.max(0, toOut(line[0].s)), b = Math.min(editDuration(), toOut(line[line.length - 1].e));
-    return h("div", { class: "caption-controls" }, textPanel({ text: txt, a, b, style: null, title: `Line · ${line.length} word${line.length > 1 ? "s" : ""}`,
+    return h("div", { class: "caption-controls" }, textPanel({ text: txt, a, b, style: null, title: "Caption",
       onText: (t, first) => { if (first) remember(); setLineText(line, t, true, false); editorRefresh(true); },
       accents: () => lineTokens(line).length ? lineTokenColors(line) : [],
-      onAccent: (k, color) => { const t = lineTokens(line)[k]; if (!t) return; remember(); patchWord(t.w, { color }); editorRefresh(); },
+      onAccent: (ks, color) => { const all = lineTokens(line), toks = ks.map(k => all[k]).filter(Boolean); if (!toks.length) return; setTokenAccents(toks, color); editorRefresh(); },
       onStyle: st => { remember(); const i = lineToCue(line, line.map(captionText).filter(Boolean).join(" ")); const next = [...captionCues()]; next[i] = { ...next[i], style: st }; E.changes.caption_cues = next; editorRefresh(); },
       onRemove: () => { remember(); line.forEach(w => patchWord(w, { show: false })); E.captionSel = null; editorRefresh(); toast("Line hidden"); }, removeLabel: "Hide line" }));
   }
@@ -1767,7 +1828,7 @@ function captionPages(count) {
         page = {start, end, length: 0, words: []};
         pages.push(page);
       }
-      const own = ownAccent(word);   // c: your accent colour for it ("" = none), drawn like the render does
+      const own = ownAccent(word, i);   // c: your accent colour for it ("" = none), drawn like the render does
       page.words.push({start, text, s: word.s + i * step, e: word.s + (i + 1) * step, ...(own !== undefined ? {c: own} : {})});   // s/e: video time (word colours)
       page.end = end;
       page.length += text.length + 1;
@@ -1781,14 +1842,13 @@ function captionPages(count) {
 function previewText(pages, cues, time, build) {
   const cue = cues.findLast(c => c.start <= time && time < c.end);
   if (cue) {
-    const words = cue.text.trim().split(/\s+/);
-    const count = 1 + Math.floor((time - cue.start) * words.length / Math.max(.001, cue.end - cue.start));
+    const words = cue.text.trim().split(/\s+/), count = Math.max(1, cueStarts(cue).filter(s => s <= time).length);
     return build ? words.slice(0, count).join(" ") : cue.text;
   }
   const page = pages.find(p => p.start - .05 <= time && time < p.end);
   return page?.words.filter(w => !build || w.start <= time).map(w => w.text).join(" ") || "";
 }
-const timedCues = cues => cues.map(c => ({start:toOut(c.s), end:toOut(c.e), text:c.w, style:c.style, accent:c.accent, accent_you:c.accent_you, src:[c.s, c.e]}));
+const timedCues = cues => cues.map(c => ({start:toOut(c.s), end:toOut(c.e), text:c.w, style:c.style, accent:c.accent, accent_you:c.accent_you, at:c.at, src:[c.s, c.e]}));
 
 // The saved video remains the transport and sound mix. Only caption passages that
 // differ use original footage beneath the editable browser text.
@@ -1796,6 +1856,50 @@ const timedCues = cues => cues.map(c => ({start:toOut(c.s), end:toOut(c.e), text
 // Two layouts (user asked): gameplay + facecam (stack) or gameplay only (full). "Auto" = what the clip was made with,
 // shown as that option picked; clicking it again keeps auto (the AI's shots), the other one sets it by hand.
 // Flip (facecam at the bottom) only means something with the facecam.
+// the line between the facecam and the gameplay (render.divider): your colour (clip field line_color), else the style's
+const lineSaved = () => (E.sh.line_color || E.sh.line?.color || "FFFFFF").toUpperCase();
+const lineColor = () => ("line_color" in E.changes ? E.changes.line_color || E.sh.line?.color : lineSaved()).toUpperCase();
+const lineEdited = () => "line_color" in E.changes && lineColor() !== lineSaved();
+function setLineColor(c) {
+  const style = (E.sh.line?.color || "").toUpperCase(), saved = (E.sh.line_color || "").toUpperCase();
+  const v = c && c.toUpperCase() !== style ? c.toUpperCase() : "";   // the style's own colour = no colour of your own
+  remember();
+  if (v === saved) delete E.changes.line_color; else E.changes.line_color = v;
+  editorRefresh();
+}
+function linePop(anchor) {   // Line colour: swatches, any colour, back to the style's
+  closeAccentPop();
+  const r = anchor.getBoundingClientRect(), now = lineColor(), style = (E.sh.line?.color || "FFFFFF").toUpperCase();
+  const swatches = [...new Set([style, ...ACCENT_SWATCHES, "000000"])];
+  const pop = h("div", { class: "accent-pop", role: "dialog", "aria-label": "Line colour" },
+    h("div", { class: "accent-pop-h" }, h("span", {}, "Line colour"), h("b", { style: `color:#${now}` }, "#" + now)),
+    h("div", { class: "swatches" }, swatches.map(c => h("button", { class: now === c ? "on" : "", style: `background:#${c}`,
+      "aria-label": "#" + c, title: c === style ? "#" + c + " (the style's own)" : "#" + c, onclick: () => { closeAccentPop(); setLineColor(c); } })),
+      h("input", { type: "color", class: "tp-color", value: "#" + now, title: "Any colour",
+        onchange: e => { closeAccentPop(); setLineColor(e.target.value.slice(1)); } })),
+    now !== style ? h("button", { class: "btn sm ghost accent-off", onclick: () => { closeAccentPop(); setLineColor(""); } }, "Back to the style's colour") : null);
+  document.body.append(pop);
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.left = clamp(r.left + r.width / 2 - pw / 2, 8, innerWidth - pw - 8) + "px";
+  pop.style.top = (r.bottom + ph + 10 > innerHeight ? r.top - ph - 6 : r.bottom + 6) + "px";
+}
+// a new line colour shows at once: a bar in the picture (under the captions, moves with the ending's whip) over the
+// saved video's line, until Export draws it in
+function syncLinePaint() {
+  const base = E.endingPreview?.picture?.querySelector(".preview-base");
+  if (!base) return;
+  let bar = base.querySelector(".line-paint");
+  const choice = E.changes.layout ?? E.sh.layout_choice ?? "auto";
+  const stack = choice === "auto" ? E.sh.layout === "stack" : choice === "stack";
+  const show = lineEdited() && stack && E.sh.line && E.source && !E.rawPlayback;
+  if (!show) { if (bar) bar.hidden = true; return; }
+  if (!bar) { bar = h("div", { class: "line-paint", "aria-hidden": "true" }); base.append(bar); }
+  const flipped = E.changes.flip != null && !!E.changes.flip !== !!E.sh.look?.flip;
+  const bottom = flipped ? !E.source.bottom : E.source.bottom;
+  const seam = bottom ? 1 - E.source.fraction : E.source.fraction, px = (E.sh.line.px || 8) / E.sh.canvas[1];
+  bar.hidden = false;
+  bar.style.cssText = `top:${100 * (seam - Math.floor((E.sh.line.px || 8) / 2) / E.sh.canvas[1])}%;height:${100 * px}%;background:#${lineColor()}`;
+}
 function layoutPicker(sh, look) {
   const choice = E.changes.layout ?? sh.layout_choice ?? "auto";
   const now = choice === "auto" ? (sh.layout === "stack" ? "stack" : "full") : choice;
@@ -1811,7 +1915,9 @@ function layoutPicker(sh, look) {
         } }, icon(ic), h("span", {}, label)))),
     now === "stack" ? h("button", { type: "button", class: "lp-flip" + (look.flip ? " on" : ""), "aria-pressed": String(!!look.flip),
       title: look.flip ? "Facecam at the bottom - click to put it on top" : "Facecam on top - click to put it at the bottom",
-      onclick: () => { if (!look.flip === !!sh.look?.flip) { remember(); delete E.changes.flip; editorRefresh(); } else setChange("flip", !look.flip); } }, icon("swapV"), h("span", {}, look.flip ? "Cam at bottom" : "Cam on top")) : null);
+      onclick: () => { if (!look.flip === !!sh.look?.flip) { remember(); delete E.changes.flip; editorRefresh(); } else setChange("flip", !look.flip); } }, icon("swapV"), h("span", {}, look.flip ? "Cam at bottom" : "Cam on top")) : null,
+    now === "stack" && sh.line ? h("button", { type: "button", class: "lp-flip lp-line", title: "Colour of the line between the facecam and the gameplay",
+      onclick: e => { e.stopPropagation(); linePop(e.currentTarget); } }, h("i", { class: "lp-dot", style: `background:#${lineColor()}` }), h("span", {}, "Line")) : null);
 }
 // sclip/motion.py FLICKER / flicker_gain, number for number: (EV, Hz, phase) sines -> a brightness multiplier
 const FLICKER = [[0.12, 3.85, 0.0], [0.09, 2.31, 1.3], [0.06, 6.07, 0.4]];
@@ -1847,7 +1953,7 @@ function drawSourceFrame(ctx, video, sourceTime, spec, clip) {
     ctx.drawImage(video, ...game, 0,bottom ? 0 : ch,width,gh);
     if (!bigCam && spec.divider) {
       const px = Math.max(1,Math.round((spec.divider.px || 8)*height/clip.canvas[1]));
-      ctx.fillStyle = "#" + spec.divider.color;
+      ctx.fillStyle = "#" + lineColor();
       ctx.fillRect(0,seam-Math.floor(px/2),width,px);
     }
     return seam / height;
@@ -1956,7 +2062,7 @@ function liveCaptionLayer(master, textures) {
       return false;
     }
     if (!d || d === "loading") { capCv.hidden = true; text.hidden = true; return true; }   // a blink of nothing, never a different look
-    const starts = cue ? cue.text.trim().split(/\s+/).map((_, i, ts) => cue.start + i * (cue.end - cue.start) / ts.length) : pg.words.map(w => w.start);
+    const starts = cue ? cueStarts(cue) : pg.words.map(w => w.start);
     const page = cue || pg;
     const fade = Math.min(1, Math.max(0, (page.end - t) / Math.max(.01, Math.min(.16, (page.end - page.start) / 3))));
     const animated = build && d.cells.length;
@@ -2385,7 +2491,7 @@ function endingTitle() {
 }
 // the saved render's own ending frames can be played when the draft freezes on the same frame with the same title
 function realEnding() {
-  if (!E.punchline || E.savedPunchlineAt == null || E.legacyPunchline || E.changes.punchline_title || E.changes.tracks) return false;
+  if (!E.punchline || E.savedPunchlineAt == null || E.legacyPunchline || E.changes.punchline_title || E.changes.tracks || lineEdited()) return false;
   if (E.changes.end != null && Math.abs(+E.changes.end - E.sh.end) > .001) return false;
   const last = E.keptPieces?.at(-1), saved = footagePieces(E.sh, E.savedCuts).at(-1);
   return !!last && !!saved && Math.abs(last[1] - saved[1]) < .001;
@@ -3220,6 +3326,59 @@ async function addMenu(e) {
 }
 // ---------- snapping (FilmCraft timeline/snap.rs: edits, the playhead and markers within SNAP_PX, nearest first)
 const SNAP_PX = 8;
+// Snapping is ON by default for every block you drag (FilmCraft / Premiere: the toolbar's magnet, `sequence.snap`, S);
+// the magnet button (or S) turns it off and the choice is remembered
+const SNAP = { on: localStorage.getItem("framova.snap") !== "off" };
+function toggleSnap() {
+  SNAP.on = !SNAP.on; localStorage.setItem("framova.snap", SNAP.on ? "on" : "off");
+  toast(SNAP.on ? "Snapping on" : "Snapping off - blocks move freely"); editorRefresh();
+}
+// what a dragged block snaps to: the edits, the playhead, the ending and every other block's edges on the timeline
+// (captions, texts, effects, your tracks, footage pieces), read once when the drag starts
+function dragTargets(el, dur, skip = () => false) {
+  if (!SNAP.on) return [];
+  const out = snapTargets();
+  for (const b of document.querySelectorAll(".ed-tl .track .blk, .ed-tl .track .trk-item, .ed-tl .track .footage-pieces > *")) {
+    if (b === el || el?.contains(b) || skip(b)) continue;
+    const l = b.style.left, w = b.style.width;
+    if (!l.endsWith("%") || !w.endsWith("%")) continue;
+    const a = parseFloat(l)/100*dur, z = a + parseFloat(w)/100*dur;
+    if (Number.isFinite(a) && Number.isFinite(z)) out.push(a, z);
+  }
+  return out;
+}
+// a block from a to b being dragged (mode a / b = one edge, move = both): the snapped a, b and the line to draw
+function snapSpan(mode, a, b, targets, thr, lo, hi) {
+  const hit = targets.length ? snapNear(mode === "a" ? [a] : mode === "b" ? [b] : [a, b], targets, thr) : null;
+  if (!hit) return [a, b, null];
+  if (mode === "a") return [clamp(a + hit[0], lo, b - .1), b, hit[1]];
+  if (mode === "b") return [a, clamp(b + hit[0], a + .1, hi), hit[1]];
+  const len = b - a, na = clamp(a + hit[0], lo, hi - len);
+  return [na, na + len, hit[1]];
+}
+// FilmCraft (edit/captions.rs move_captions / trim_caption): blocks on one track NEVER overlap. A move stops at its
+// neighbours (it never jumps over one), an edge stops at the neighbour. Read from the block's own lane when the drag
+// starts; a block already lying across it (an old overlap) doesn't hold it back.
+function laneRoom(el, dur, a, b) {
+  let lo = 0, hi = dur;
+  for (const o of el.parentElement?.children || []) {
+    if (o === el || o.classList.contains("snap-line")) continue;
+    const l = o.style.left, w = o.style.width;
+    if (!l.endsWith("%") || !w.endsWith("%")) continue;
+    const s = parseFloat(l)/100*dur, e = s + parseFloat(w)/100*dur;
+    if (e <= a + 1e-3) lo = Math.max(lo, e);
+    else if (s >= b - 1e-3) hi = Math.min(hi, s);
+  }
+  return [lo, hi];
+}
+function keepRoom(mode, a, b, [lo, hi], min = .05) {
+  if (mode === "a") return [clamp(a, Math.min(lo, b - min), b - min), b];
+  if (mode === "b") return [a, clamp(b, a + min, Math.max(hi, a + min))];
+  const len = b - a;
+  if (hi - lo < len) return null;   // no room between the neighbours: it stays
+  const na = clamp(a, lo, hi - len);
+  return [na, na + len];
+}
 function snapTargets(exceptItem) {
   const out = [0, editDuration(), playTime()];
   for (const tr of tracksNow()) for (const it of tr.items) if (it.id !== exceptItem) out.push(...itemSpan(it));
@@ -3293,8 +3452,9 @@ function trackItemBlock(tr, it, dur) {
     const edge = cls.contains("trk-fade-grip") ? (cls.contains("l") ? "fi" : "fo") : cls.contains("l") ? "l" : cls.contains("r") ? "r" : "move";
     // pictures have no length of their own: their edges stretch freely
     const x0 = e.clientX, media = still ? Infinity : (info?.duration || Infinity), total = editDuration(), sp = it.speed || 1;
-    const free = it.loop || still, targets = snapTargets(it.id), thr = SNAP_PX * perPx;
+    const free = it.loop || still, targets = SNAP.on ? [...snapTargets(it.id), ...dragTargets(blk, dur)] : [], thr = SNAP_PX * perPx;
     let s0 = a, len0 = b - a, in0 = it.in || 0, out = null;
+    const [lo, hi] = laneRoom(blk, dur, a, b);   // a track holds one clip at a time: never over the next one
     blk.setPointerCapture(e.pointerId);
     blk.onpointermove = ev => {
       const d = (ev.clientX - x0) * perPx;
@@ -3312,17 +3472,19 @@ function trackItemBlock(tr, it, dur) {
         s = clamp(s0 + d, 0, Math.max(0, total - len0));
         const hit = snapNear([s, s + len0], targets, thr);
         if (hit) { s = clamp(s + hit[0], 0, Math.max(0, total - len0)); snapAt = hit[1]; }
+        if (hi - lo >= len0) s = clamp(s, lo, hi - len0); else s = s0;
       } else if (edge === "l") {
         let dd = d;
         const hit = snapNear([s0 + d], targets, thr);
         if (hit) { dd += hit[0]; snapAt = hit[1]; }
-        dd = clamp(dd, -Math.min(s0, free ? s0 : in0/sp), len0 - .1); s = s0 + dd; ln = len0 - dd; inn = free ? in0 : in0 + dd*sp;
+        dd = clamp(dd, -Math.min(s0 - Math.min(lo, s0), free ? s0 : in0/sp), len0 - .1); s = s0 + dd; ln = len0 - dd; inn = free ? in0 : in0 + dd*sp;
       } else {
         let e2 = s0 + len0 + d;
         const hit = snapNear([e2], targets, thr);
         if (hit) { e2 += hit[0]; snapAt = hit[1]; }
-        ln = clamp(e2 - s0, .1, Math.min(total - s0, free ? Infinity : (media - in0)/sp));
+        ln = clamp(e2 - s0, .1, Math.min(total - s0, Math.max(hi, s0 + len0) - s0, free ? Infinity : (media - in0)/sp));
       }
+      if (snapAt != null && Math.abs(s - snapAt) > 1e-3 && Math.abs(s + ln - snapAt) > 1e-3) snapAt = null;
       showSnap(laneEl, snapAt, dur);
       out = {start:+s.toFixed(3), dur:+ln.toFixed(3), in:+Math.max(0, inn).toFixed(3), full:false};
       blk.style.left = 100*s/dur + "%"; blk.style.width = 100*ln/dur + "%";
@@ -3734,6 +3896,32 @@ function presetSpans() {
     return {...e, dur: rec && base ? rec.dur : c ? Math.min(e.dur, c.b - c.a) : e.dur, pos: e.m.pos || rec?.pos || [.5, .5]};
   }).filter(e => e.dur > 0);
 }
+// a sheet is decoded ONCE, off the main thread, and kept decoded: as CSS backgrounds the 3670 x 2928 sheets were decoded
+// again each time a preset came up (a 67-83 ms stall on its first frames) and rescaled every frame
+// Each frame is its own small bitmap (cut out off the main thread too): one 43 MB sheet went to the GPU in one go on
+// its first draw (a ~0.6 s stall the first time a preset played)
+async function presetDecode(r) {
+  if (!r?.n) return r;
+  r.cells = await Promise.all([r.mask, r.color].map(async u => {
+    const b = await fetch(u).then(x => x.blob()), whole = await createImageBitmap(b);
+    const cw = Math.round(whole.width / r.cols), ch = Math.round(whole.height / r.rows);
+    const cells = await Promise.all(Array.from({length: r.n}, (_, i) => createImageBitmap(whole, (i % r.cols)*cw, Math.floor(i / r.cols)*ch, cw, ch)));
+    whole.close();
+    return cells;
+  }));
+  delete r.mask; delete r.color;   // the bitmaps are all that's drawn; the 4 MB of text can go
+  return r;
+}
+// the same preset already drawn at another length (you stretched it, or its line got cut shorter): the animation is
+// stretched over the element's dur, so it plays that one, timed to fit, while the exact frames are drawn
+function drawnAnim(m, pos) {
+  const want = presetSheetKey(m, 1, false, pos).split("|");
+  for (const [k, e] of PRESET_SHEETS) {
+    const q = k.split("|");
+    if (e.ready?.n > 1 && q.length === want.length && q.every((x, j) => j === 5 || x === want[j])) return e.ready;
+  }
+  return null;
+}
 function presetTexts(master) {
   const box = h("div", {class:"preset-texts", "aria-hidden":"true"});
   const els = new Map(), seen = new Map();
@@ -3750,19 +3938,25 @@ function presetTexts(master) {
     PRESET_SHEETS.set(key, entry);
     api("/api/clip/preset-text?" + new URLSearchParams({run:E.run, name:E.name, look:m.look, text:m.text, color:m.look_color || "",
       size:m.size ?? "", rot:m.rot || 0, dur:dur.toFixed(3), still:still ? "1" : "0", px:cx % 2, py:cy % 2}))
-      .then(r => { entry.ready = r; PRESET_FAILS.delete(key); kick(); }, () => {   // the server may be restarting: ask again
+      .then(presetDecode).then(r => { entry.ready = r; PRESET_FAILS.delete(key); kick(); }, () => {   // the server may be restarting: ask again
         const n = (PRESET_FAILS.get(key) || 0) + 1;
         PRESET_FAILS.set(key, n);
         setTimeout(() => { if (PRESET_SHEETS.get(key) === entry) PRESET_SHEETS.delete(key); kick(); }, Math.min(30, 2*n)*1000);
       });
     return null;
   }
-  function cell(div, sh, i, pos, url) {   // the cell's corner on the canvas pixel the server laid it from (turned already)
-    const col = i % sh.cols, row = Math.floor(i / sh.cols), [cx, cy] = presetPixel(pos), [W, H] = E.sh.canvas;
-    if (div.dataset.src !== url) { div.dataset.src = url; div.style.backgroundImage = `url("${url}")`; }
-    Object.assign(div.style, {left:100*(cx/W + sh.dx) + "%", top:100*(cy/H + sh.dy) + "%", width:100*sh.w + "%", height:100*sh.h + "%",
-      backgroundSize:`${sh.cols*100}% ${sh.rows*100}%`,
-      backgroundPosition:`${sh.cols > 1 ? 100*col/(sh.cols - 1) : 0}% ${sh.rows > 1 ? 100*row/(sh.rows - 1) : 0}%`, visibility:""});
+  // the cell's corner on the canvas pixel the server laid it from (turned already). Only that frame's cell is copied out
+  // of the decoded sheet into a cell-sized canvas (FilmCraft graphic_clip: raster once, keep it, composite per frame)
+  function cell(cv, sh, i, pos, bmp) {
+    const [cx, cy] = presetPixel(pos), [W, H] = E.sh.canvas, cw = bmp.width, ch = bmp.height;
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; cv._bmp = null; }
+    if (cv._bmp !== bmp) {
+      const g = cv.getContext("2d");
+      g.clearRect(0, 0, cw, ch); g.drawImage(bmp, 0, 0);
+      cv._bmp = bmp;
+    }
+    const st = {left:100*(cx/W + sh.dx) + "%", top:100*(cy/H + sh.dy) + "%", width:100*sh.w + "%", height:100*sh.h + "%", visibility:""};
+    for (const k in st) if (cv.style[k] !== st[k]) cv.style[k] = st[k];
   }
   function sync() {
     if (closed) return;
@@ -3775,17 +3969,19 @@ function presetTexts(master) {
       const on = t >= sp.t0 && t < sp.t0 + sp.dur;
       const id = String(sp.i);
       let pair = els.get(id);
-      if (!pair) { pair = [h("div", {class:"preset-mask"}), h("div", {class:"preset-color"})]; els.set(id, pair); box.append(...pair); }
+      if (!pair) { pair = [h("canvas", {class:"preset-mask"}), h("canvas", {class:"preset-color"})]; els.set(id, pair); box.append(...pair); }
       keep.add(id);
       let sh = null, i = 0;
+      const alt = on && !anim?.n && !picked ? drawnAnim(sp.m, sp.pos) : null;
       if (picked && still?.n) sh = still;
       else if (on && anim?.n) { sh = anim; i = clamp(Math.floor((t - sp.t0)*anim.fps + 1e-6), 0, anim.n - 1); }
+      else if (alt) { sh = alt; i = clamp(Math.floor((t - sp.t0)/sp.dur*alt.n), 0, alt.n - 1); }   // stretched to this length
       else if (on && still?.n) sh = still;
       const g = !run && E.sel?.kind === "motion" && E.sel.i === sp.i && document.querySelector(".ghost.preset-ghost");
       if (g) g.classList.toggle("loading", !sh && !still);   // the preset is still being drawn
-      if (!sh) { pair.forEach(d => { d.style.visibility = "hidden"; }); continue; }
-      cell(pair[0], sh, i, sp.pos, sh.mask);
-      cell(pair[1], sh, i, sp.pos, sh.color);
+      if (!sh) { pair.forEach(d => { if (d.style.visibility !== "hidden") d.style.visibility = "hidden"; }); continue; }
+      cell(pair[0], sh, i, sp.pos, sh.cells[0][i]);
+      cell(pair[1], sh, i, sp.pos, sh.cells[1][i]);
       if (g && picked) Object.assign(g.style, {width:100*sh.w + "%", height:100*sh.h + "%"});
     }
     for (const [id, pair] of els) if (!keep.has(id)) { pair.forEach(d => d.remove()); els.delete(id); }
@@ -3830,9 +4026,37 @@ function timelineRow(name, content, kind = "", action = null) {
       h("div", {class:"track-actions"}, action)), content);
 }
 // CapCut-style toolbar actions on the AI edit plan (times = seconds from the clip start)
+// FilmCraft captions.split: the caption under the playhead becomes two. A transcript line: the words before the
+// playhead and the words after it each become a caption block of their own (a real page break on the video); your
+// own caption: its words are shared out by time
+function splitCaptionAtPlayhead() {
+  const t = playTime(), sel = E.captionSel;
+  if (sel.kind === "line") {
+    const line = E.words.filter(w => sel.ids.includes(w.i)), left = line.filter(w => toOut(w.s) < t), right = line.filter(w => toOut(w.s) >= t);
+    if (!left.length || !right.length) return toast("Move the playhead between two words of the caption");
+    const text = ws => ws.map(w => captionText(w)).join(" ").replace(/\s+/g, " ").trim();
+    remember(); lineToCue(left, text(left)); lineToCue(right, text(right)); editorRefresh(); return;
+  }
+  if (sel.kind !== "cue") return;
+  const cues = captionCues(), c = cues[sel.index], a = toOut(c.s), b = toOut(c.e);
+  if (!(t > a + .1 && t < b - .1)) return toast("Move the playhead inside the caption");
+  const ws = c.w.split(/\s+/).filter(Boolean), m = (t - a)/(b - a), timed = c.at?.length === ws.length;
+  const k = ws.length > 1 ? clamp(timed ? c.at.filter(([x]) => x < m).length : Math.round(ws.length*m), 1, ws.length - 1) : 0;
+  const part = (m, lo, hi) => m ? Object.fromEntries(Object.entries(m).filter(([i]) => +i >= lo && +i < hi).map(([i, v]) => [+i - lo, v])) : undefined;
+  const mid = fromOut(t), one = {...c, e: mid, w: k ? ws.slice(0, k).join(" ") : c.w}, two = {...c, s: mid, w: k ? ws.slice(k).join(" ") : c.w};
+  if (k) for (const f of ["accent", "accent_you"]) if (c[f]) { one[f] = part(c[f], 0, k); two[f] = part(c[f], k, ws.length); }
+  delete one.at; delete two.at;
+  if (k && timed) {   // each half keeps its words where he says them
+    one.at = c.at.slice(0, k).map(([x, y]) => [+clamp(x/m, 0, 1).toFixed(3), +clamp(y/m, 0, 1).toFixed(3)]);
+    two.at = c.at.slice(k).map(([x, y]) => [+clamp((x - m)/(1 - m), 0, 1).toFixed(3), +clamp((y - m)/(1 - m), 0, 1).toFixed(3)]);
+  }
+  remember(); const next = [...cues]; next.splice(sel.index, 1, one, two);
+  E.changes.caption_cues = next; E.captionSel = { kind: "cue", index: sel.index + 1 }; editorRefresh();
+}
 function playheadRel() { const v = document.getElementById("ev"); return Math.max(0, +outRel(playTime(v)).toFixed(2)); }
 function splitAtPlayhead() {
   if (E.sel?.kind === "trackItem") return splitTrackItem();
+  if (!E.sel && E.tool === "captions" && E.captionSel) return splitCaptionAtPlayhead();
   if (!E.sel || E.sel.kind === "footage") {
     const time = playTime(), margin = .04;
     if (E.punchline && time >= mainDuration()) return toast("Move the playhead inside a footage piece");
@@ -4020,9 +4244,17 @@ function footageHandle(pieces, i, side, axis) {
     const nodes = [...$main.querySelectorAll(".footage-pieces")].map(row =>
       [...row.children].map(el => ({el,left:el.style.left,width:el.style.width})));
     let t = initial;
+    // the end of a piece snaps by where it lands on the timeline; the pieces after it ride along, so not to them
+    const edgeOut = side ? toOut(initial) : null, dur = editDuration();
+    const targets = side ? dragTargets(null, dur, b => !!b.closest(".footage-pieces") || !!b.closest(".punchline-block")) : [];
+    const thr = SNAP_PX*dur/Math.max(1, width);
     grip.setPointerCapture(e.pointerId);
     grip.onpointermove = ev => {
       t = bound(initial + (ev.clientX-origin)*axis/width);
+      if (side && targets.length) {
+        const hit = snapNear([edgeOut + (t - initial)], targets.filter(x => x > toOut(a) + .05), thr);
+        if (hit) t = bound(t + hit[0]);
+      }
       guide.style.left = clamp(originPercent + 100*(t-initial)/axis, 0, 100) + "%";
       const seconds = side ? t-initial : initial-t, delta = 100*seconds/axis;
       for (const row of nodes) row.forEach(({el,left,width}, n) => {
@@ -4153,7 +4385,7 @@ function editorView(keepStage = null) {
   const draftCuts = buildCuts();
   E.keptPieces = footagePieces(sh, draftCuts);
   updateCutClock(video, draftCuts);
-  E.player.update(); E.player.syncAudio(); E.endingPreview.syncMusic(); E.player.syncOverlays?.(); E.player.syncTexts?.();
+  E.player.update(); E.player.syncAudio(); E.endingPreview.syncMusic(); E.player.syncOverlays?.(); E.player.syncTexts?.(); syncLinePaint();
   if (!E.media) loadMedia().then(() => { if (tracksNow().some(t => t.kind === "audio")) editorRefresh(); });
   // preview toolbar
   const tools = h("div", { class: "tools" },
@@ -4255,6 +4487,8 @@ function editorView(keepStage = null) {
         tool("split", "Split at playhead (Ctrl+B)", splitAtPlayhead),
         tool("trash", "Delete selected (Delete)", deleteSel, !(canEditSel || footageSelected && E.keptPieces.length > 1)),
         tool("copy", "Duplicate selected", duplicateSel, !canEditSel || E.sel?.kind === "shots"),
+        timelineButton(SNAP.on ? "magnet" : "magnetOff", SNAP.on ? "Snapping on - click to move blocks freely (S)" : "Snapping off - click to snap blocks again (S)",
+          toggleSnap, {class:"timeline-icon tool snap-toggle", "aria-pressed":String(SNAP.on)}),
         toolDivider(),
         tool("cc", "Edit captions", () => { E.tool = "captions"; editorRefresh(); document.querySelector(".ed-body").classList.add("panel"); }),
         tool("spark", "AI edit", () => { E.tool = "fx"; editorRefresh(); document.querySelector(".ed-body").classList.add("panel"); }),
@@ -4457,13 +4691,19 @@ function blockDrag(e, el, it, dur) {
   const g = e.target.closest(".grip");
   const mode = g ? (g.classList.contains("l") ? "start" : "end") : (it.kind === "shots" ? "select" : "move");
   const x0 = e.clientX, o0 = Math.max(0, relOut(it.t0)), o1 = relOut(it.t1); let moved = false, n0 = o0, n1 = o1;
+  const laneEl = el.parentElement, targets = mode === "select" ? [] : dragTargets(el, dur), thr = SNAP_PX * perPx, room = laneRoom(el, dur, o0, o1);
   el.setPointerCapture(e.pointerId);
   const mv = ev => { if (Math.abs(ev.clientX - x0) > 3) moved = true; if (!moved || mode === "select") return; const d = (ev.clientX - x0) * perPx;
     if (mode === "move") { n0 = Math.max(0, Math.min(dur - (o1 - o0), o0 + d)); n1 = n0 + (o1 - o0); }
     else if (mode === "start") { n0 = Math.max(0, Math.min(o1 - 0.2, o0 + d)); n1 = o1; }
     else { n1 = Math.max(o0 + 0.2, Math.min(dur, o1 + d)); n0 = o0; }
+    const m = mode === "move" ? "move" : mode === "start" ? "a" : "b";
+    let at; [n0, n1, at] = snapSpan(m, n0, n1, targets, thr, 0, dur);
+    const kept = keepRoom(m, n0, n1, room, .2);
+    if (kept) [n0, n1] = kept; else [n0, n1] = [o0, o1];
+    showSnap(laneEl, at != null && (Math.abs(n0 - at) < 1e-3 || Math.abs(n1 - at) < 1e-3) ? at : null, dur);
     el.style.left = (n0 / dur * 100) + "%"; el.style.width = ((n1 - n0) / dur * 100) + "%"; };
-  const up = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up);
+  const up = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); showSnap(laneEl, null);
     E.sel = { kind: it.kind, i: it.i }; E.tool = "fx";
     if (!moved || mode === "select") { const v = document.getElementById("ev"); if (v) seekTime(v, o0 + .03); editorRefresh(); document.querySelector(".ed-body").classList.add("panel"); return; }
     planEdit(p => { if (it.kind === "shots") { const s = p.shots[it.i]; s.from = +Math.max(0, outRel(n0)).toFixed(2); if (it.i > 0) p.shots[it.i - 1].to = s.from; } else setRange(p, it, outRel(n0), outRel(n1)); }); };
@@ -4619,6 +4859,7 @@ document.addEventListener("keydown", e => {
       if (act === "paste" ? CLIP.item : textTarget()) { e.preventDefault(); textAction(act); }
     }
     else if (e.key.toLowerCase() === "d" && !e.metaKey && !e.ctrlKey && !e.altKey && textTarget()) { e.preventDefault(); textAction("delete"); }
+    else if (e.key.toLowerCase() === "s" && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggleSnap(); }
     else if (["+", "=", "-", "\\"].includes(e.key) && !e.altKey) {
       e.preventDefault();
       const buttons = document.querySelector(".timeline-navigation")?.children;
@@ -4636,7 +4877,19 @@ document.addEventListener("keydown", e => {
       e.preventDefault(); seekTime(v, e.key === "Home" ? 0 : Math.max(0, editDuration() - 1/(E.sh.fps || 30)));
     }
     else if ((e.key === "Delete" || e.key === "Backspace") && E.sel) { e.preventDefault(); deleteSel(); }
-    else if (e.key === "Escape") { if (E.sel) { E.sel = null; editorRefresh(); } else location.hash = "#p/" + E.run; }
+    else if ((e.key === "Delete" || e.key === "Backspace") && textTarget()) { e.preventDefault(); textAction("delete"); }   // a caption, as in FilmCraft
+    // FilmCraft: Escape only clears the selection (it used to leave the editor when nothing was selected)
+    else if (e.key === "Escape") { if (E.sel || E.captionSel) { E.sel = null; E.captionSel = null; editorRefresh(); } }
+    // Premiere / FilmCraft: ↑ ↓ jump the playhead to the previous / next edit (block edges, cuts, the ending)
+    else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const v = document.getElementById("ev"); if (!v) return;
+      e.preventDefault();
+      const t = playTime(v), was = SNAP.on; SNAP.on = true;
+      const pts = [...new Set(dragTargets(null, editDuration()).map(x => +x.toFixed(3)))].filter(x => x >= 0 && x <= editDuration()).sort((x, y) => x - y);
+      SNAP.on = was;
+      const to = e.key === "ArrowDown" ? pts.find(x => x > t + .02) : [...pts].reverse().find(x => x < t - .02);
+      if (to != null) seekTime(v, to);
+    }
   } else if (p === "review" || (p === "p" && route()[2] === "review")) {
     const k = e.key.toLowerCase(); const c = R.list[R.i];
     if (k === "a") rDecide("approved"); else if (k === "x") rDecide("rejected");

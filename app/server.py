@@ -33,6 +33,96 @@ FILM_FRAMES = 80   # thumbnails in a timeline strip picture (app.js FILM_FRAMES 
 PREVIEW_LOCK = threading.Lock()
 PRESET_CACHE, PRESET_LOCK = {}, threading.Lock()   # the editor's live text presets (preset_sheet), newest last
 _PRESET_POOL = None
+_PRESET_PROCS, _PRESET_PROCS_LOCK = None, threading.Lock()
+
+
+def _preset_procs():
+    """Processes that draw a preset's animation frames (sclip/preset_cells.py): one frame each, on every core."""
+    global _PRESET_PROCS
+    with _PRESET_PROCS_LOCK:
+        if _PRESET_PROCS is None:
+            import multiprocessing
+            from concurrent.futures import ProcessPoolExecutor
+            n = max(2, min(8, (os.cpu_count() or 4) - 1))
+            _PRESET_PROCS = ProcessPoolExecutor(max_workers=n, mp_context=multiprocessing.get_context("spawn"))
+        return _PRESET_PROCS
+
+
+def _preset_cells_sheet(look, text, color, size, dur, rot, W, H, fps, times, k):
+    """preset_sheet's animation drawn in processes, the same pixels (each frame shrunk on its own k-pixel grid).
+    None if the processes fail (the threads draw it then)."""
+    global _PRESET_PROCS
+    import cv2
+    import numpy as np
+    from sclip import preset_cells
+    try:
+        pool = _preset_procs()
+        got = [f.result() for f in [pool.submit(preset_cells.frame_cells, look, text, lt, dur, size, W, color, rot, k)
+                                    for lt in times]]
+    except Exception as e:   # a broken pool (a worker killed): start a new one next time
+        print(f"  preset processes failed ({e}); drawing on threads", flush=True)
+        with _PRESET_PROCS_LOCK:
+            _PRESET_PROCS = None
+        return None
+    out = {}
+    for qx in (0, 1):
+        for qy in (0, 1):
+            cells = [c[(qx, qy)] for _, c in got]
+            x0 = min(ax for ax, _, _ in cells); y0 = min(ay for _, ay, _ in cells)
+            x1 = max(ax + a.shape[1] * k for ax, _, a in cells); y1 = max(ay + a.shape[0] * k for _, ay, a in cells)
+            cw, ch = (x1 - x0) // k, (y1 - y0) // k
+            cols = max(1, min(len(cells), int(np.ceil(np.sqrt(len(cells) * ch / cw)))))
+            rows = int(np.ceil(len(cells) / cols))
+            sheet = np.zeros((rows * ch, cols * cw, 4), np.uint8)
+            for i, (ax, ay, a) in enumerate(cells):
+                r, c = divmod(i, cols)
+                tx, ty = c * cw + (ax - x0) // k, r * ch + (ay - y0) // k
+                sheet[ty:ty + a.shape[0], tx:tx + a.shape[1]] = a
+            mask = np.zeros_like(sheet)
+            mask[..., 3] = sheet[..., 3]
+            url = lambda a: "data:image/png;base64," + base64.b64encode(cv2.imencode(".png", a)[1].tobytes()).decode()
+            out[(qx, qy)] = {"fps": fps, "n": len(cells), "cols": cols, "rows": rows, "dx": x0 / W, "dy": y0 / H,
+                             "w": (x1 - x0) / W, "h": (y1 - y0) / H,
+                             "mask": url(mask), "color": url(np.ascontiguousarray(sheet[..., :3]))}
+    return out
+
+
+# Drawn sheets are kept on disk too (CapCut / FilmCraft keep their rendered effect frames): a preset's animation takes
+# ~10-15 s to draw, and the memory cache is gone after every restart, so the editor showed only the still frame again.
+# The name holds everything the pixels depend on: the sheet's own numbers + the drawing code and pack files.
+PRESET_DIR = config.WORKSPACE / "cache" / "presets"
+PRESET_DISK_MAX = 600 * 2**20
+
+
+@lru_cache(maxsize=1)
+def _preset_code():
+    root = Path(__file__).resolve().parent.parent
+    files = [Path(__file__), root / "sclip" / "pack.py", root / "sclip" / "preset_cells.py", root / "sclip" / "motion.py",
+             root / "assets" / "pack" / "poori.json"]
+    return [(f.name, f.stat().st_size, int(f.stat().st_mtime)) for f in files if f.exists()]
+
+
+def _preset_disk(key):
+    import hashlib
+    return PRESET_DIR / (hashlib.sha1(repr((key, _preset_code())).encode()).hexdigest() + ".json")
+
+
+def _preset_save(path, out):
+    """Write a drawn sheet (all four parities) and keep the folder under PRESET_DISK_MAX, oldest use out first."""
+    try:
+        PRESET_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({f"{qx}{qy}": v for (qx, qy), v in out.items()}))
+        os.replace(tmp, path)
+        files = sorted(PRESET_DIR.glob("*.json"), key=lambda f: f.stat().st_mtime)
+        total = sum(f.stat().st_size for f in files)
+        for f in files[:-1]:
+            if total <= PRESET_DISK_MAX:
+                break
+            total -= f.stat().st_size
+            f.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def preset_sheet(look, text, color, size, dur, rot, W, H, fps, still, px, py):
@@ -63,10 +153,32 @@ def preset_sheet(look, text, color, size, dur, rot, W, H, fps, still, px, py):
                     _PRESET_POOL = ThreadPoolExecutor(max_workers=6)
                 break
         got.wait(120)   # another request is drawing the same preset
+    disk = _preset_disk(key)
+    try:
+        out = {tuple(int(c) for c in q): v for q, v in json.loads(disk.read_text()).items()}
+        os.utime(disk)   # newest use: kept longest by the size cap
+    except (OSError, ValueError, TypeError):
+        out = None
+    if out is not None:
+        with PRESET_LOCK:
+            PRESET_CACHE[key] = out
+            while len(PRESET_CACHE) > 16:
+                PRESET_CACHE.pop(next(iter(PRESET_CACHE)))
+        busy.set()
+        return out[(px, py)]
     try:
         k = W // 540 if W % 540 == 0 and (H * 540) % W == 0 else 1   # the caption preview's shrink (1080 -> 540: 2)
         s = 1 / k if k > 1 else min(1.0, 540 / W)
         times = [dur * 0.6] if still else [i / fps for i in range(max(1, int(np.ceil(dur * fps - 1e-6))))]
+        out = _preset_cells_sheet(look, text, color, size, dur, rot, W, H, fps, times, k) if k > 1 and len(times) > 1 else None
+        if out is not None:
+            _preset_save(disk, out)
+            with PRESET_LOCK:
+                PRESET_CACHE[key] = out
+                while len(PRESET_CACHE) > 16:
+                    PRESET_CACHE.pop(next(iter(PRESET_CACHE)))
+            busy.set()
+            return out[(px, py)]
         frames = list(_PRESET_POOL.map(lambda lt: pack.turn(pack.text_frame(look, text, lt, dur, size, W, color), rot), times))
         out = {}
         for qx in (0, 1):
@@ -101,6 +213,7 @@ def preset_sheet(look, text, color, size, dur, rot, W, H, fps, still, px, py):
             PRESET_CACHE.pop(key, None)
         busy.set()
         raise
+    _preset_save(disk, out)
     with PRESET_LOCK:
         PRESET_CACHE[key] = out
         while len(PRESET_CACHE) > 16:
@@ -197,6 +310,8 @@ def all_shorts(only_run=None):
                 "source_title": d.get("source_title", ""), "text": d.get("text", ""),
                 "style": d.get("style") or "clean", "beats": d.get("beats") or [], "layout_choice": d.get("layout_choice") or "auto", "canvas": d.get("canvas") or [1080, 1920], "fps": d.get("fps", 30), "av_linked": d.get("av_linked", True), "audio_offset": d.get("audio_offset", 0), "audio_mix": d.get("audio_mix", []), "audio_original": d.get("audio_original"),
                 "audio_stems": d.get("audio_stems") or {},   # talking / music / sound effects: each its own editor track
+                # the line between the facecam and the gameplay: your colour, else the style's (None = no line)
+                "line_color": d.get("line_color"), "line": styles.get(d.get("style")).get("divider"),
                 "music_used": d.get("music_used"),   # the song + drop the render mixed (the editor sees when the drop moved since)
                 # your extra tracks (FilmCraft's V2.. / A2..); the default = the style's film grain on an Overlay track
                 "tracks": d.get("tracks"), "tracks_default": tracks.default_tracks(d, styles.get(d.get("style"))),
@@ -314,8 +429,13 @@ def prepare_save(d):
     allowed = ("caption_style", "caption_size", "flip", "layout", "watermark", "font", "highlight_color", "caption_color",
                "hook", "title", "hashtags", "start", "end", "keywords", "cuts", "words_per_page", "hook_mode", "hook_color", "hook_bg",
                "style", "beats", "plan", "plan_redo", "words_fix", "music_off", "caption_cues", "av_linked", "audio_offset", "audio_mix", "footage_splits",
-               "punchline_title", "music", "music_db", "music_track", "music_drop", "music_cue", "sfx_off", "tracks")
+               "punchline_title", "music", "music_db", "music_track", "music_drop", "music_cue", "sfx_off", "tracks", "line_color")
     changes = {k: v for k, v in (d.get("changes") or {}).items() if k in allowed}
+    if "line_color" in changes:   # "RRGGBB", or "" / None = the style's own line colour
+        lc = str(changes["line_color"] or "").lstrip("#").upper()
+        if lc and not re.fullmatch(r"[0-9A-F]{6}", lc):
+            raise ValueError("The line colour must be a colour like FF3B3B")
+        changes["line_color"] = lc or None
     if "style" in changes and changes["style"] not in styles.AVAILABLE:
         raise ValueError("Choose one of the editing styles")
     ranged = "start" in changes or "end" in changes
@@ -687,7 +807,7 @@ def source_preview(short, cached, run_dir):
         offset = source_offset(short, cached)
         width, height = video_size(path)
         if width and height:
-            spec.update(offset=offset, divider=st.get("divider"), no_zoom=bool(st.get("no_zoom")))
+            spec.update(offset=offset, divider=render.divider(st, short), no_zoom=bool(st.get("no_zoom")))
             info = {"fw": width, "fh": height}
             if short.get("layout") == "stack" and not reg.get("cam"):
                 info = preview_analysis(path, path.stat().st_mtime_ns, short["start"] - offset, short["end"] - offset)
@@ -722,6 +842,11 @@ def normalize_caption_edits(sh, changes):
                 e["moved"] = x["moved"]
             if isinstance(x.get("color"), str) and re.fullmatch(r"(?:[0-9A-Fa-f]{6})?", x["color"]):
                 e["color"] = x["color"].upper()   # your word accent ("" = no accent, even where Claude put one)
+            if isinstance(x.get("colors"), dict):   # per typed word of a word you retyped as several ("please SPEED")
+                cs = {str(int(k)): v.upper() for k, v in list(x["colors"].items())[:20]
+                      if str(k).isdigit() and isinstance(v, str) and re.fullmatch(r"(?:[0-9A-Fa-f]{6})?", v)}
+                if cs:
+                    e["colors"] = cs
             fx.append(e)
         # keep your earlier fixes too (a new one on the same word wins)
         merged = {(round(o["s"], 3), o.get("old", "")): dict(o) for o in sh.get("words_fix") or []}
@@ -765,6 +890,13 @@ def normalize_caption_edits(sh, changes):
                     if str(k).isdigit() and int(k) < 60 and isinstance(v, str) and re.fullmatch(r"(?:[0-9A-Fa-f]{6})?", v)}
             if mine:   # the accents you picked in the Text panel ("" = you took Claude's off)
                 item["accent_you"] = mine
+            at = cue.get("at")   # where each word falls in the block (render.cue_word_at): words follow his voice
+            try:
+                at = [[round(min(1.0, max(0.0, float(x[0]))), 3), round(min(1.0, max(0.0, float(x[1]))), 3)] for x in at]
+            except (TypeError, ValueError, IndexError, KeyError):
+                at = None
+            if at and len(at) == len(text.split()) and all(x[0] <= x[1] for x in at):
+                item["at"] = at
             cues.append(item)
         changes["caption_cues"] = cues
 
@@ -1063,7 +1195,8 @@ class Handler(BaseHTTPRequestHandler):
                                             "punchline_at": (sh.get("punchline") or {}).get("at"),
                                             "punchline_shown": (sh.get("punchline") or {}).get("shown"),
                                             "body_motion": body_motion, "preview_source": source_preview(sh, cached, config.RUNS / q["run"]), "start": sh["start"], "end": sh["end"], "cuts": sh.get("cuts") or [],
-                                            "before": ctx_b, "after": ctx_a, "caption_cues": sh.get("caption_cues", []), "caption_log": sh.get("caption_log") or [],
+                                            "before": ctx_b, "after": ctx_a, "caption_cues": [dict(c, at=render.cue_word_at(c, sh.get("words_src"))) if not c.get("at") and render.cue_word_at(c, sh.get("words_src")) else c
+                                                                              for c in sh.get("caption_cues", [])], "caption_log": sh.get("caption_log") or [],
                                             "ending_at": (sh.get("music_used") or {}).get("at"), "words_fix": sh.get("words_fix") or [],
                                             "game_voice": (sh.get("plan") or {}).get("game_voice") or [],
                                             "pauses": cleanup.pauses([w for w in words if sh["start"] - 0.05 <= w["s"] <= sh["end"]], sh["start"], sh["end"]),
@@ -1556,7 +1689,7 @@ class _Server(ThreadingHTTPServer):
         super().server_bind()
 
 
-def _replace_running(port):
+def _replace_running(port, host="127.0.0.1"):
     """Running `clipper.py app` again = a restart, not a second copy: an older Stream Clipper on this port is asked
     to step aside (it refuses while it is making clips - then that one stays and is opened instead).
     Returns "free", "busy" or None (the port is used by something else)."""
@@ -1573,10 +1706,10 @@ def _replace_running(port):
         return None
     if not ans.get("ok"):
         return "busy" if ans.get("busy") else None
-    for _ in range(50):   # wait for it to let go of the port
-        time.sleep(0.1)
+    for _ in range(100):   # wait for it to let go of the port - tried on the address we will listen on: on the Mac
+        time.sleep(0.1)    # 0.0.0.0 could be taken while the old copy still held 127.0.0.1 (it then moved to 8766)
         try:
-            _Server(("0.0.0.0", port), Handler).server_close()
+            _Server((host, port), Handler).server_close()
             return "free"
         except OSError:
             continue
@@ -1593,7 +1726,7 @@ def serve(port=8765, open_browser=True, lan=False):
     if lan and os.name != "nt" and os.environ.get("SCLIP_LAN_TEST") != "1":
         raise SystemExit("--lan (Mac access) is only for the Windows version")
     config.ensure_dirs()
-    state = _replace_running(port)   # always ask a running copy (local or Mac access) to step aside first
+    state = _replace_running(port, "0.0.0.0" if lan else "127.0.0.1")   # always ask a running copy (local or Mac access) to step aside first
     if state:
         if state == "busy":
             url = f"http://localhost:{port}"
