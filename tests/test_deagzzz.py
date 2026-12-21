@@ -126,7 +126,7 @@ if __name__ == "__main__":
 
 
 class SensibleFlashes(unittest.TestCase):
-    """User: "there are too many flashes make sure the flashes make sense" - every clip had 4, the white "scene cut"
+    """Flashes must make sense: every clip had 4, the white "scene cut"
     ones on no cut at all."""
     def fl(self, t, color="FFFFFF", shape="decay"):
         return {"type": "flash", "t0": t, "dur": 0.4, "color": color, "shape": shape, "strength": 0.8, "area": "full"}

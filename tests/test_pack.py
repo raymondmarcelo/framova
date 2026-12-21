@@ -56,7 +56,7 @@ class Drawing(unittest.TestCase):
         self.assertLess(xs.max() - xs.min(), 1080 * 0.92)
 
     def test_big_presets_are_drawn_big_and_keep_the_look(self):
-        """User: "the presets texts a bit to small". Default = plain text's size; drawn at that size (sharp, not the
+        """Default = plain text's size; drawn at that size (sharp, not the
         52 px picture blown up), and shrunk back it still matches the approved 52 px pixels."""
         import cv2
         self.assertEqual(pack.SIZE, 0.12)
@@ -145,7 +145,7 @@ class EndingLook(unittest.TestCase):
         c = ending.ending_content(self.clip(style="wholesome"), {"ending_title": "OUR SON", "ending_mood": "funny"})
         self.assertNotIn("look", c["title"])
 
-    def test_claude_varies_the_presets(self):   # user: "vary them" (every clip got red_neon "NO WAY" up in the cam)
+    def test_claude_varies_the_presets(self):   # every clip got red_neon "NO WAY" up in the cam
         raw = {"motion": [{"type": "text", "at": 2, "text": "LETS GO", "look": "red_neon"},
                           {"type": "text", "at": 9, "text": "WHAT", "look": "red_neon"}]}
         ai = director.check(raw, 20, [], 100, ai=True)["motion"]

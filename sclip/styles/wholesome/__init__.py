@@ -27,8 +27,7 @@ LOOK = {
     "fixed_layout": True,
     "no_zoom": True,    # no zooms of any kind (no punch-ins, push-ins, breathing or drift): the user's call
     "film": 0.85,       # the old-film grain / scratches overlay (assets/overlays/film_grain.mp4) over the clip
-    # Deagzzz's steady flashing light over the whole clip (motion.FLICKER; user: "the flashing ... can it just be
-    # used for wholesome so wholesome can be better"). The ending stays Wholesome's own.
+    # Deagzzz's steady flashing light over the whole clip (motion.FLICKER). The ending stays Wholesome's own.
     "flicker": 1.0,
 }
 

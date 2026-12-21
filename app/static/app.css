@@ -1143,9 +1143,8 @@ body.sky-on main { position: relative; z-index: 1; margin: 8px 8px 8px 0; height
    .v2-h2 DM Sans 36/38 500 -0.03em; ink dim #ffffff80; dark surfaces #000 / #0a0a0a / chip #101010 with #272727 lines.
    Corners = app.wafer.ai: --radius-card 24px (.app-squircle, the black
    Get started card), .app-work-panel 26px on /models (the sky frame), fields 12px, --radius-button 100px.
-   Frost = app.wafer.ai's glass surface (#25312f59, blur 37 card / 17 chip; user: "keep it more like the old with darker
-   frost"). Our sky is brighter than Wafer's (the stronger character texture: ~155,176,172 vs 146,167,165), so the tint is
-   #25312f69 to land on the same card colour as Wafer's model card (measured 106,124,121; user: "this is darker no?"). */
+   Frost = app.wafer.ai's glass surface (#25312f59, blur 37 card / 17 chip). Our sky is brighter than Wafer's (the stronger character texture: ~155,176,172 vs 146,167,165), so the tint is
+   #25312f69 to land on the same card colour as Wafer's model card (measured 106,124,121). */
 .home-page { --line: #ffffff26; --fill: #25312f69; --fill-hi: #25312f99; --shade: transparent; --shadow: 0 2px 30px 0 #00000003;
   --dark: #000; --chip: #101010; --dark-line: #272727; --r-card: 24px; --r-field: 12px; --r-pill: 100px; --ink: #fff; --dim: #ffffff80;
   --ui: "Space Grotesk", system-ui, sans-serif; --display: "DM Sans", system-ui, sans-serif; --mono-w: "Space Mono", ui-monospace, monospace;
@@ -1197,7 +1196,7 @@ body.sky-on main { position: relative; z-index: 1; margin: 8px 8px 8px 0; height
 .drop input { -webkit-user-select: text; user-select: text; }
 .drop .btn, .drop button { cursor: pointer; }
 .home-page .drop input::placeholder { color: var(--dim); }
-/* the white button = Opus's shape (rounded rectangle, 10 px corners inside the 14 px field; user: "more like opus clip"),
+/* the white button = Opus's shape (rounded rectangle, 10 px corners inside the 14 px field),
    wafer's face (white, black label), 48 px */
 .home-page .drop .btn.white { height: 48px; padding: 0 22px; border-radius: 10px; border: 0; background: #fff; color: #000;
   font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.04em; }
@@ -1217,7 +1216,7 @@ body.sky-on main { position: relative; z-index: 1; margin: 8px 8px 8px 0; height
 .home-page .recipes .pill:hover { --fill: var(--fill-hi); background: none; }
 .home-page .recipes .pill .new { top: 4px; right: 6px; }
 /* Recent projects = wafer's quote card (blur 27px, 6 px, padding 24/23/21/22) in the dark frost;
-   48 px under the pills (wafer's 98 px hero padding left an empty band, user: "the gap is too high") */
+   48 px under the pills (wafer's 98 px hero padding left an empty band) */
 /* grey text on the frost = the first Home's #ffffffb8 (wafer's #ffffff80 was unreadable on the sage) */
 .home-recent, .home-page .ver { --dim: #ffffffb8; }
 /* Recent projects = OpusClip's: no panel, heading row + cards ~100 px under

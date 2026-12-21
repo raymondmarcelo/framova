@@ -71,7 +71,7 @@ TEXT = {"fonts": ("montserrat_xb", "anton", "bebas", "montserrat", "impact"),
         "loop": ("none",)}
 SOUNDS = ("boom", "boing", "typing", "awkward", "ding")   # names of your files in assets/sfx
 OVERLAYS = ("dust",)   # names of your files in assets/overlays (dust = the ending's specks)
-# clips with no song picked take these songs in turn (music.pick mix; user: "it uses paso bem solto please mix")
+# clips with no song picked take these songs in turn (music.pick mix)
 MIX_MUSIC = True
 # ONLY these songs; their drops
 # are the user's own times in assets/music/<song>.json: 1:57 (was 0:23: too little song before it), 1:27.5, 1:53

@@ -1,5 +1,5 @@
 """The editor draws the pack's text presets live (app.js presetTexts) from server.preset_sheet: the render's own frames
-laid on the caption preview's pixel grid. User: "it's not editing the correct thing" - the editor showed plain white
+laid on the caption preview's pixel grid. Before this, the editor showed plain white
 text over the old preset baked into the preview picture."""
 import base64
 import unittest

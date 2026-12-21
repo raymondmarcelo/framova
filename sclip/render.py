@@ -573,7 +573,7 @@ def _off_face(canvas, e, W, H):
 
 
 def sensible_flashes(mels, jumps, ending_at=None, gap=4.0, max_hits=2, max_total=3):
-    """Flashes that make sense (user: "there are too many flashes make sure the flashes make sense" - every clip had
+    """Flashes that make sense (before, every clip had
     4, the white "scene cut" ones on no cut at all). A white flash only where the picture really jumps (`jumps`:
     output times of cuts of 1 s+ and big picture changes) and moved onto that jump; colour hits (on a big line) at most
     `max_hits`; any two flashes `gap` s apart (colour hits win); at most `max_total`; none in the first 0.5 s or the

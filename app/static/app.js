@@ -1239,7 +1239,7 @@ function captionStatus(w) {
   for (const m of p?.motion || []) if (m.type === "text" && m.at <= time && time < m.at + m.dur) return WHY.title;
   return "";
 }
-// ONE text at a time (render.py, user: "make sure the texts dont overlay each other"): what covers the captions, in
+// ONE text at a time (render.py): what covers the captions, in
 // output time, by the render's own rules - a big title (two never overlap; it gives the line back when he says
 // something else, at least 0.6 s; the words it SAYS leave the captions), an action caption (at least 0.9 s, never
 // under a title or card), a payoff card (its whole length). The preview hides the caption while one is up.

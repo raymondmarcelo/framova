@@ -448,7 +448,7 @@ PARTNER = {"red_neon": "red_burn", "red_burn": "red_neon", "gold_shine": "orange
 
 def used_looks(short):
     """Text presets the OTHER clips of this project already use (Claude is told, so a project doesn't get the same
-    look on every clip - user: "vary them")."""
+    look on every clip)."""
     from collections import Counter
     seen = Counter()
     run = config.RUNS / str(short.get("run") or "")
