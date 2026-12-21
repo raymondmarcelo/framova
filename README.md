@@ -2,7 +2,7 @@
 
 Paste a link to a long stream and get short, captioned vertical clips back. It runs on your own computer.
 
-![Framova: paste a link, get clips](landing/assets/hero-showcase-sky.png)
+![Framova: paste a link, get clips](landing/assets/framova-hero.png)
 
 Built with Python, FFmpeg, OpenCV and faster-whisper, with a plain JavaScript editor in the browser.
 
